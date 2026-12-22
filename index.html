@@ -1,0 +1,3601 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="EdgeBank" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="description" content="App móvil de gestión de bankroll, cálculo de stakes para Betano, Stake y Rushbet, seguimiento de apuestas con progreso en vivo manual, OCR de tickets y dashboard analítico." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='26' fill='%23062119'%3EEB%3C/text%3E%3C/svg%3E" />
+  <title>EdgeBank — Gestión de Bankroll y Apuestas</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --bg-elevated: #121821;
+      --card: #151c26;
+      --card-hover: #1b2431;
+      --surface-soft: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --primary-soft: rgba(16, 185, 129, 0.14);
+      --accent: #0ea5e9;
+      --accent-soft: rgba(14, 165, 233, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger: #f43f5e;
+      --danger-soft: rgba(244, 63, 94, 0.14);
+      --nav-bg: rgba(11, 15, 20, 0.92);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --radius-xs: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --nav-h: 66px;
+      --header-h: 60px;
+    }
+
+    [data-theme="light"] {
+      --bg: #f3f5f8;
+      --bg-elevated: #ffffff;
+      --card: #ffffff;
+      --card-hover: #f8fafc;
+      --surface-soft: rgba(15, 23, 42, 0.04);
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --primary: #059669;
+      --primary-hover: #047857;
+      --primary-soft: rgba(5, 150, 105, 0.11);
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.11);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.11);
+      --danger: #e11d48;
+      --danger-soft: rgba(225, 29, 72, 0.10);
+      --nav-bg: rgba(255, 255, 255, 0.94);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      min-height: var(--header-h);
+      padding: env(safe-area-inset-top) 14px 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .topbar-inner {
+      width: 100%;
+      height: var(--header-h);
+      max-width: 960px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      display: grid;
+      place-items: center;
+      color: #062119;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      margin: 0;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .top-metrics {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .bank-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.15;
+    }
+    .bank-pill-val {
+      font-size: 14px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .bank-pill-lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .icon-btn:hover { background: var(--card-hover); color: var(--text); border-color: var(--border-strong); }
+
+    /* Main Layout */
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 14px calc(var(--nav-h) + 84px + env(safe-area-inset-bottom));
+    }
+
+    .tab-panel { display: none; animation: fadeUp 0.18s ease-out; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 4px 0 12px;
+      flex-wrap: wrap;
+    }
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .section-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 2px 0 0;
+    }
+
+    /* Demo Banner */
+    .demo-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      border: 1px solid rgba(14, 165, 233, 0.25);
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+    .demo-banner strong { color: var(--accent); }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 680px) {
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .desktop-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .desktop-2 > .card { margin-bottom: 0; }
+    }
+
+    /* KPI Tile */
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      min-width: 0;
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pos { color: var(--primary) !important; }
+    .neg { color: var(--danger) !important; }
+    .warn-txt { color: var(--warn) !important; }
+    .accent-txt { color: var(--accent) !important; }
+
+    /* Alerts */
+    .alert {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+    .alert-danger { background: var(--danger-soft); border-color: rgba(244, 63, 94, 0.3); color: var(--text); }
+    .alert-warn { background: var(--warn-soft); border-color: rgba(245, 158, 11, 0.3); color: var(--text); }
+    .alert-success { background: var(--primary-soft); border-color: rgba(16, 185, 129, 0.3); color: var(--text); }
+    .alert-info { background: var(--accent-soft); border-color: rgba(14, 165, 233, 0.28); color: var(--text); }
+    .alert-title { font-weight: 700; display: block; margin-bottom: 2px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s, background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:hover { background: var(--card-hover); border-color: var(--border-strong); }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #041d15;
+      font-weight: 700;
+    }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: #02140e; }
+    [data-theme="light"] .btn-primary,
+    [data-theme="light"] .btn-primary:hover,
+    [data-theme="light"] .fab { color: #ffffff; }
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #031926;
+      font-weight: 700;
+    }
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: var(--danger);
+    }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 7px; }
+    .btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 6px; }
+    .btn-block { width: 100%; }
+
+    /* Form Controls */
+    .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .field label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xs);
+      padding: 9px 10px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+      min-width: 0;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); }
+    .textarea { min-height: 82px; resize: vertical; font-family: var(--mono); font-size: 12px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .col-span-2 { grid-column: span 2; }
+
+    /* Progress Bar */
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    /* Badges & Chips */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .b-pendiente { background: var(--warn-soft); color: var(--warn); }
+    .b-ganada { background: var(--primary-soft); color: var(--primary); }
+    .b-perdida { background: var(--danger-soft); color: var(--danger); }
+    .b-nula { background: var(--surface-soft); color: var(--text-muted); }
+    .b-cashout { background: var(--accent-soft); color: var(--accent); }
+    .b-sport { background: var(--surface-soft); color: var(--text-muted); font-weight: 600; }
+
+    .chips-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .chip.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    /* Stake Guide Table */
+    .stake-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .stake-card:last-child { margin-bottom: 0; }
+    .stake-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .stake-houses {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .house-amt {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .house-amt:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .house-amt-name { font-size: 10px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+    .house-amt-val { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .house-amt-raw { font-size: 10px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+
+    /* Bet Cards */
+    .bet-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+    .bet-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .bet-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 5px;
+    }
+    .bet-match {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+    .bet-pick {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 2px 0 0;
+    }
+    .bet-pick strong { color: var(--text); font-weight: 600; }
+    .bet-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 10px;
+      padding: 8px;
+      border-radius: var(--radius-xs);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+    .bet-stat-lbl { font-size: 10px; color: var(--text-muted); font-weight: 600; }
+    .bet-stat-val { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    /* Live Progress Widget */
+    .tracker-prog {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+    .prog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+      flex-wrap: wrap;
+    }
+    .prog-title {
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .prog-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .prog-step {
+      flex: 1;
+      min-width: 44px;
+      padding: 8px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.12s, transform 0.08s;
+    }
+    .prog-step:active { transform: scale(0.95); }
+    .prog-step.plus { background: var(--primary-soft); border-color: rgba(16, 185, 129, 0.35); color: var(--primary); }
+    .prog-step.minus { color: var(--danger); }
+
+    .bet-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .quick-settle {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .settle-btn {
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .settle-btn.win:hover, .settle-btn.win.is-active { background: var(--primary-soft); border-color: rgba(16, 185, 129, 0.45); color: var(--primary); }
+    .settle-btn.loss:hover, .settle-btn.loss.is-active { background: var(--danger-soft); border-color: rgba(244, 63, 94, 0.45); color: var(--danger); }
+    .settle-btn.void:hover, .settle-btn.void.is-active { background: var(--card-hover); border-color: var(--border-strong); color: var(--text); }
+    .settle-btn.cash:hover, .settle-btn.cash.is-active { background: var(--accent-soft); border-color: rgba(14, 165, 233, 0.45); color: var(--accent); }
+
+    /* Breakdown Rows */
+    .break-row {
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .break-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .break-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+      font-size: 12.5px;
+    }
+    .break-name { font-weight: 700; }
+    .break-nums { font-size: 12px; font-variant-numeric: tabular-nums; display: flex; gap: 10px; }
+
+    /* Dropzone OCR */
+    .dropzone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 20px 14px;
+      text-align: center;
+      background: var(--bg-elevated);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone:hover, .dropzone.drag { border-color: var(--primary); background: var(--primary-soft); }
+    .ocr-preview {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border);
+      display: block;
+      margin: 10px auto 0;
+    }
+
+    /* Segmented Control */
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 2px;
+      width: 100%;
+    }
+    .segmented button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .segmented button.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.22);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom);
+      display: flex;
+      justify-content: center;
+    }
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 960px;
+      height: var(--nav-h);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+      transition: color 0.15s;
+    }
+    .nav-btn:focus { outline: none; }
+    .nav-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: -4px; border-radius: 10px; }
+    .nav-btn svg { width: 21px; height: 21px; }
+    .nav-btn.active { color: var(--primary); }
+
+    /* FAB */
+    .fab {
+      position: fixed;
+      right: 16px;
+      bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));
+      z-index: 45;
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      border: none;
+      background: var(--primary);
+      color: #041d15;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.35);
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .fab:active { transform: scale(0.93); }
+    @media (min-width: 1040px) {
+      .fab { right: calc(50% - 480px); }
+    }
+
+    /* Modal Bottom Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    .stake-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .stake-quick-grid .chip {
+      padding: 7px 4px;
+      font-size: 11px;
+      text-align: center;
+      border-radius: 8px;
+    }
+    .nowrap { white-space: nowrap; }
+    .select { padding-right: 24px; }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+    }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px 18px 0 0;
+      padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+      box-shadow: var(--shadow);
+    }
+    @media (min-width: 640px) {
+      .modal { border-radius: 18px; padding-bottom: 18px; }
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title { font-size: 16px; font-weight: 800; margin: 0; }
+
+    /* Chart */
+    .chart-wrap { width: 100%; overflow: hidden; }
+    .chart-wrap svg { width: 100%; height: auto; display: block; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: calc(var(--header-h) + env(safe-area-inset-top) + 10px);
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      max-width: 90vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: var(--shadow);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Details / Accordions */
+    details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--text-muted); font-size: 16px; font-weight: 600; }
+    details[open] summary::after { content: "−"; }
+    details p, details ul { font-size: 12.5px; color: var(--text-muted); margin: 8px 0 0; }
+    details ul { padding-left: 18px; }
+    details li { margin-bottom: 4px; }
+    code {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      background: var(--surface-soft);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--text);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+    .divider { height: 1px; background: var(--border); margin: 12px 0; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">EB</div>
+        <div>
+          <h1 class="brand-title">EdgeBank</h1>
+          <div class="brand-sub" id="headerUnitText">1u = S/ 10.00 (1%)</div>
+        </div>
+      </div>
+      <div class="top-metrics">
+        <div class="bank-pill">
+          <span class="bank-pill-val" id="headerBankroll">S/ 1,000.00</span>
+          <span class="bank-pill-lbl" id="headerDayPL">Hoy: S/ 0.00</span>
+        </div>
+        <button class="icon-btn" id="themeToggle" title="Cambiar tema" aria-label="Cambiar tema">
+          <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="demoBanner" class="demo-banner" style="display:none;">
+      <span><strong>Modo prueba:</strong> Hay apuestas de ejemplo cargadas para explorar todos los módulos.</span>
+      <button class="btn btn-xs btn-danger" id="clearDemoBtn">Limpiar</button>
+    </div>
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Dashboard</h2>
+          <p class="section-sub">Rendimiento real, alertas de racha y disciplina diaria</p>
+        </div>
+        <button class="btn btn-primary btn-sm" id="dashNewBetBtn">+ Apuesta</button>
+      </div>
+
+      <div id="alertsBox"></div>
+
+      <div class="grid-4" style="margin-bottom:12px;">
+        <div class="kpi">
+          <div class="kpi-label">Bankroll Actual</div>
+          <div class="kpi-value" id="kpiBankroll">S/ 1,000.00</div>
+          <div class="kpi-sub" id="kpiAvailable">Disp: S/ 1,000.00</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Profit Neto</div>
+          <div class="kpi-value" id="kpiProfit">S/ 0.00</div>
+          <div class="kpi-sub" id="kpiProfitUnits">0.00 u</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">ROI (s/ Bank)</div>
+          <div class="kpi-value" id="kpiROI">0.0%</div>
+          <div class="kpi-sub" id="kpiStakeInfo">Unidad: S/ 10</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Yield (s/ Vol.)</div>
+          <div class="kpi-value" id="kpiYield">0.0%</div>
+          <div class="kpi-sub" id="kpiVolume">Vol: S/ 0.00</div>
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:12px;">
+        <div class="kpi">
+          <div class="kpi-label">Winrate</div>
+          <div class="kpi-value" id="kpiWinrate">0.0%</div>
+          <div class="kpi-sub" id="kpiRecord">0G - 0P - 0N - 0CO</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">En Riesgo</div>
+          <div class="kpi-value warn-txt" id="kpiPendingAmt">S/ 0.00</div>
+          <div class="kpi-sub" id="kpiPendingCnt">0 pendientes</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Racha Actual</div>
+          <div class="kpi-value" id="kpiStreak">0</div>
+          <div class="kpi-sub" id="kpiStreakSub">Resueltas</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Cuota Prom.</div>
+          <div class="kpi-value" id="kpiAvgOdds">—</div>
+          <div class="kpi-sub" id="kpiBreakeven">BE: —</div>
+        </div>
+      </div>
+
+      <!-- Stop Loss Daily Card -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Stop Loss Diario</h3>
+          <span class="badge b-ganada" id="stopLossBadge">Dentro del límite</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px;" class="tabular">
+          <span id="stopLossText">P/L hoy: S/ 0.00</span>
+          <span id="stopLossLimitText">Límite: -S/ 50.00 (5%)</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" id="stopLossBar" style="width:0%"></div>
+        </div>
+        <p class="card-note" style="margin-top:7px;" id="stopLossAdvice">
+          Si alcanzas tu límite diario, cierra la casa de apuestas hasta mañana. Nunca persigas pérdidas.
+        </p>
+      </div>
+
+      <div class="desktop-2">
+        <!-- Bankroll Curve -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Evolución del Bankroll</h3>
+            <span class="card-note tabular" id="chartRangeLbl">Inicial → Actual</span>
+          </div>
+          <div class="chart-wrap" id="bankrollChart"></div>
+        </div>
+
+        <!-- Breakdown -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Winrate y Yield</h3>
+          </div>
+          <div class="segmented" style="margin-bottom:10px;" id="breakdownTabs">
+            <button data-group="deporte" class="active">Deporte</button>
+            <button data-group="mercado">Mercado</button>
+            <button data-group="casa">Casa</button>
+          </div>
+          <div id="breakdownList"></div>
+        </div>
+      </div>
+
+      <!-- Pending Quick View -->
+      <div class="card" style="margin-top:12px;">
+        <div class="card-header">
+          <h3 class="card-title">Pendientes Activas</h3>
+          <button class="btn btn-xs" id="goTrackerPendingBtn">Ver todas</button>
+        </div>
+        <div id="dashPendingList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BANKROLL Y UNIDADES -->
+    <section id="tab-bankroll" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Bankroll y Unidades</h2>
+          <p class="section-sub">Configura tu capital, valor de unidad y redondeo por casa</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Configuración Principal</h3>
+          <button class="btn btn-xs btn-accent" id="recalcUnitBtn">Recalcular unidad</button>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="cfgCurrency">Moneda</label>
+            <select id="cfgCurrency" class="select">
+              <option value="S/ ">S/ (PEN - Perú)</option>
+              <option value="$ ">$ (USD)</option>
+              <option value="COP $">COP $ (Colombia)</option>
+              <option value="MX$ ">MX$ (México)</option>
+              <option value="€ ">€ (EUR)</option>
+              <option value="CLP $">CLP $ (Chile)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfgInitialBank">Bankroll inicial</label>
+            <input id="cfgInitialBank" type="number" step="0.01" min="1" class="input tabular" />
+          </div>
+          <div class="field">
+            <label for="cfgUnitPct">Valor de 1 unidad (%)</label>
+            <input id="cfgUnitPct" type="number" step="0.1" min="0.1" max="20" class="input tabular" />
+          </div>
+          <div class="field">
+            <label for="cfgUnitMode">Modo de unidad</label>
+            <select id="cfgUnitMode" class="select">
+              <option value="dinamico">Dinámico (según bank actual)</option>
+              <option value="fijo">Fijo (según bank inicial)</option>
+              <option value="bloqueado">Manual (recalcular con botón)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfgStopLossPct">Stop Loss diario (%)</label>
+            <input id="cfgStopLossPct" type="number" step="0.5" min="0.5" max="50" class="input tabular" />
+          </div>
+          <div class="field">
+            <label for="cfgDefaultHouse">Casa predeterminada</label>
+            <select id="cfgDefaultHouse" class="select">
+              <option value="Betano">Betano</option>
+              <option value="Stake">Stake</option>
+              <option value="Rushbet">Rushbet</option>
+            </select>
+          </div>
+        </div>
+        <div class="chips-row" style="margin-top:10px;">
+          <button class="chip" data-preset-pct="0.5">0.5% (Conservador)</button>
+          <button class="chip" data-preset-pct="1">1% (Estándar pro)</button>
+          <button class="chip" data-preset-pct="1.5">1.5% (Moderado)</button>
+          <button class="chip" data-preset-pct="2">2% (Agresivo)</button>
+          <button class="chip" data-preset-pct="3">3% (Alto riesgo)</button>
+        </div>
+        <div class="divider"></div>
+        <div class="grid-3">
+          <div>
+            <div class="kpi-label">Base actual</div>
+            <div class="tabular" style="font-weight:800;font-size:15px;" id="cfgBaseDisplay">S/ 1,000.00</div>
+          </div>
+          <div>
+            <div class="kpi-label">Valor 1 Unidad</div>
+            <div class="tabular pos" style="font-weight:800;font-size:15px;" id="cfgUnitDisplay">S/ 10.00</div>
+          </div>
+          <div>
+            <div class="kpi-label">Stop Loss Diario</div>
+            <div class="tabular neg" style="font-weight:800;font-size:15px;" id="cfgStopDisplay">-S/ 50.00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rounding per house -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Reglas de Redondeo por Casa</h3>
+          <span class="card-note">Evita montos raros</span>
+        </div>
+        <div class="form-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+          <div class="field">
+            <label for="roundBetano">Betano</label>
+            <select id="roundBetano" class="select">
+              <option value="0.5">0.50</option>
+              <option value="1">1.00</option>
+              <option value="2">2.00</option>
+              <option value="5">5.00</option>
+              <option value="10">10.00</option>
+              <option value="500">500</option>
+              <option value="1000">1000</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="roundStake">Stake</label>
+            <select id="roundStake" class="select">
+              <option value="0.1">0.10</option>
+              <option value="0.5">0.50</option>
+              <option value="1">1.00</option>
+              <option value="5">5.00</option>
+              <option value="10">10.00</option>
+              <option value="500">500</option>
+              <option value="1000">1000</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="roundRushbet">Rushbet</label>
+            <select id="roundRushbet" class="select">
+              <option value="0.5">0.50</option>
+              <option value="1">1.00</option>
+              <option value="2">2.00</option>
+              <option value="5">5.00</option>
+              <option value="10">10.00</option>
+              <option value="500">500</option>
+              <option value="1000">1000</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" style="margin-top:10px;">
+          <label for="roundDir">Dirección del redondeo</label>
+          <select id="roundDir" class="select">
+            <option value="nearest">Al múltiplo más cercano (equilibrado)</option>
+            <option value="floor">Hacia abajo (conservador, nunca arriesga de más)</option>
+            <option value="ceil">Hacia arriba (alcanzar mínimo de apuesta)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Stakes Guide -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Guía de Stakes (1, 2, 3 y 5)</h3>
+          <span class="card-note">Toca un monto para registrar</span>
+        </div>
+        <div id="stakesGuideList"></div>
+      </div>
+
+      <!-- Quick Custom Calculator -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Calculadora Rápida de Stake</h3>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="calcStakeUnits">Stake (unidades)</label>
+            <input id="calcStakeUnits" type="number" step="0.25" min="0.1" value="1.5" class="input tabular" />
+          </div>
+          <div class="field">
+            <label for="calcOdds">Cuota decimal</label>
+            <input id="calcOdds" type="number" step="0.01" min="1.01" value="1.88" class="input tabular" />
+          </div>
+        </div>
+        <div id="calcStakeResult" style="margin-top:10px;"></div>
+      </div>
+
+      <!-- Mini Surebet Calculator -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Calculadora Surebet (2 vías)</h3>
+          <span class="badge b-sport" id="surebetEdgeBadge">Margen: —</span>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="sbTotal">Inversión total</label>
+            <input id="sbTotal" type="number" step="1" min="1" value="100" class="input tabular" />
+          </div>
+          <div class="field">
+            <label for="sbOdds1">Cuota A (ej. Betano)</label>
+            <input id="sbOdds1" type="number" step="0.01" min="1.01" value="2.10" class="input tabular" />
+          </div>
+          <div class="field">
+            <label for="sbOdds2">Cuota B (ej. Stake)</label>
+            <input id="sbOdds2" type="number" step="0.01" min="1.01" value="2.02" class="input tabular" />
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <button class="btn btn-accent btn-block" id="sbLogBtn">Registrar Surebet</button>
+          </div>
+        </div>
+        <div id="sbOutput" style="margin-top:10px; font-size:12.5px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TRACKER Y PROGRESO -->
+    <section id="tab-tracker" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Tracker de Apuestas</h2>
+          <p class="section-sub">Props NBA, fútbol, esports, surebets y marcador manual</p>
+        </div>
+        <button class="btn btn-primary btn-sm" id="trackerNewBetBtn">+ Apuesta</button>
+      </div>
+
+      <div class="alert alert-info" style="font-size:12px;">
+        <div>
+          <span class="alert-title">Progreso por apuesta (+1 / +2 / +3)</span>
+          En cada apuesta pendiente tienes botones rápidos para actualizar estadísticas al instante sin API. Para <strong>actualización automática en vivo</strong> necesitarías una API externa de datos deportivos (ej. BallDontLie, API-Sports o Sportradar) y un servidor proxy para proteger tu clave.
+        </div>
+      </div>
+
+      <div style="margin-bottom:8px;">
+        <input id="trackerSearch" type="search" class="input" placeholder="Buscar jugador, partido, mercado o casa..." />
+      </div>
+
+      <div class="chips-row" id="statusFilters" style="margin-bottom:6px;">
+        <button class="chip active" data-status="Todas">Todas</button>
+        <button class="chip" data-status="Pendiente">Pendientes</button>
+        <button class="chip" data-status="Ganada">Ganadas</button>
+        <button class="chip" data-status="Perdida">Perdidas</button>
+        <button class="chip" data-status="Nula">Nulas</button>
+        <button class="chip" data-status="Cashout">Cashout</button>
+      </div>
+
+      <div class="chips-row" id="sportFilters" style="margin-bottom:10px;">
+        <button class="chip active" data-sport="Todos">Todos</button>
+        <button class="chip" data-sport="NBA Player Props">NBA Props</button>
+        <button class="chip" data-sport="Fútbol">Fútbol</button>
+        <button class="chip" data-sport="Esports">Esports</button>
+        <button class="chip" data-sport="Surebet">Surebet</button>
+        <button class="chip" data-sport="Otro">Otro</button>
+      </div>
+
+      <div id="trackerSummaryBar" style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-muted);margin-bottom:8px;" class="tabular"></div>
+
+      <div id="betsList"></div>
+    </section>
+
+    <!-- TAB 4: OCR TICKETS -->
+    <section id="tab-ocr" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Leer Ticket por Captura</h2>
+          <p class="section-sub">Betano, Stake o Rushbet con Tesseract.js local</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div class="field">
+            <label for="ocrHouseHint">Casa del ticket</label>
+            <select id="ocrHouseHint" class="select">
+              <option value="Auto">Auto-detectar</option>
+              <option value="Betano">Betano</option>
+              <option value="Stake">Stake</option>
+              <option value="Rushbet">Rushbet</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ocrEngine">Motor de lectura</label>
+            <select id="ocrEngine" class="select">
+              <option value="tesseract">Tesseract.js (Gratis / Local)</option>
+              <option value="gemini">API Visión Gemini (Opcional)</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="dropzone" id="ocrDropzone" for="ocrFileInput">
+          <input id="ocrFileInput" type="file" accept="image/*" style="display:none;" />
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--primary);margin-bottom:6px;">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <div style="font-weight:700;font-size:13.5px;">Sube o toma foto del ticket</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">También puedes pegar una captura con Ctrl+V</div>
+        </label>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);cursor:pointer;">
+            <input type="checkbox" id="ocrPreprocess" checked />
+            Mejorar contraste / invertir si es modo oscuro
+          </label>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="btn btn-xs" id="sampleBetanoBtn">Probar Betano</button>
+            <button class="btn btn-xs" id="sampleStakeBtn">Probar Stake</button>
+            <button class="btn btn-xs" id="sampleRushbetBtn">Probar Rushbet</button>
+          </div>
+        </div>
+
+        <img id="ocrPreviewImg" class="ocr-preview" style="display:none;" alt="Vista previa del ticket" />
+
+        <div id="ocrProgressWrap" style="display:none;margin-top:12px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;" class="tabular">
+            <span id="ocrStatusLbl">Preparando OCR...</span>
+            <span id="ocrPctLbl">0%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="ocrProgressBar" style="width:0%"></div></div>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="runOcrBtn" style="margin-top:12px;" disabled>
+          Analizar captura
+        </button>
+      </div>
+
+      <!-- Optional Vision API Config -->
+      <details id="visionApiDetails">
+        <summary>Conectar API de Visión gratuita (opcional, mayor precisión)</summary>
+        <p>Tesseract.js funciona sin claves ni costo en tu navegador, pero en capturas con tipografía pequeña o diseño complejo puede fallar. Si quieres mayor precisión, puedes usar la capa gratuita de <strong>Google Gemini API</strong> (AI Studio):</p>
+        <ul>
+          <li>Crea una clave gratuita en <code>aistudio.google.com</code>.</li>
+          <li>Pégala aquí: se guarda únicamente en el <code>localStorage</code> de tu celular.</li>
+          <li>Cambia "Motor de lectura" arriba a <strong>API Visión Gemini</strong>.</li>
+          <li>Nota de seguridad: para uso personal local está bien; no subas esta app con tu clave embebida a un sitio público.</li>
+        </ul>
+        <div class="form-grid" style="margin-top:10px;">
+          <div class="field col-span-2">
+            <label for="geminiApiKey">Gemini API Key (solo local)</label>
+            <input id="geminiApiKey" type="password" class="input" placeholder="AIza..." />
+          </div>
+          <div class="field">
+            <label for="geminiModel">Modelo</label>
+            <input id="geminiModel" type="text" class="input" value="gemini-2.5-flash" />
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <button class="btn btn-sm" id="saveGeminiBtn">Guardar clave</button>
+          </div>
+        </div>
+      </details>
+
+      <!-- OCR Parsed Preview -->
+      <div class="card" id="ocrResultCard" style="display:none;margin-top:12px;">
+        <div class="card-header">
+          <h3 class="card-title">Datos Detectados (Revisa antes de guardar)</h3>
+          <span class="badge b-cashout" id="ocrDetectedHouseBadge">Auto</span>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="ocrResCasa">Casa</label>
+            <select id="ocrResCasa" class="select">
+              <option value="Betano">Betano</option>
+              <option value="Stake">Stake</option>
+              <option value="Rushbet">Rushbet</option>
+              <option value="Otra">Otra</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ocrResEstado">Estado</label>
+            <select id="ocrResEstado" class="select">
+              <option value="Pendiente">Pendiente</option>
+              <option value="Ganada">Ganada</option>
+              <option value="Perdida">Perdida</option>
+              <option value="Nula">Nula</option>
+              <option value="Cashout">Cashout</option>
+            </select>
+          </div>
+          <div class="field col-span-2">
+            <label for="ocrResPartido">Partido</label>
+            <input id="ocrResPartido" type="text" class="input" />
+          </div>
+          <div class="field">
+            <label for="ocrResDeporte">Deporte</label>
+            <select id="ocrResDeporte" class="select">
+              <option value="NBA Player Props">NBA Player Props</option>
+              <option value="Fútbol">Fútbol</option>
+              <option value="Esports">Esports</option>
+              <option value="Surebet">Surebet</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ocrResMercado">Mercado</label>
+            <input id="ocrResMercado" type="text" class="input" />
+          </div>
+          <div class="field col-span-2">
+            <label for="ocrResPronostico">Pronóstico / Selección</label>
+            <input id="ocrResPronostico" type="text" class="input" />
+          </div>
+          <div class="field">
+            <label for="ocrResCuota">Cuota</label>
+            <input id="ocrResCuota" type="number" step="0.01" class="input tabular" />
+          </div>
+          <div class="field">
+            <label for="ocrResMonto">Monto apostado</label>
+            <input id="ocrResMonto" type="number" step="0.01" class="input tabular" />
+          </div>
+          <div class="field">
+            <label for="ocrResGanancia">Retorno / Pago potencial</label>
+            <input id="ocrResGanancia" type="number" step="0.01" class="input tabular" />
+            <span id="ocrNetHint" style="font-size:10.5px;color:var(--primary);" class="tabular"></span>
+          </div>
+          <div class="field">
+            <label for="ocrResLinea">Línea objetivo (opcional)</label>
+            <input id="ocrResLinea" type="number" step="0.5" class="input tabular" />
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" id="ocrSendToFormBtn" style="margin-top:12px;">
+          Pre-llenar formulario y revisar
+        </button>
+
+        <details style="margin-top:12px;margin-bottom:0;">
+          <summary>Ver texto bruto extraído (editable para re-procesar)</summary>
+          <textarea id="ocrRawText" class="textarea" style="margin-top:8px;"></textarea>
+          <button class="btn btn-xs" id="ocrReparseBtn" style="margin-top:6px;">Re-analizar texto</button>
+        </details>
+      </div>
+    </section>
+
+    <!-- TAB 5: GUÍA Y RESPALDO -->
+    <section id="tab-guide" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Guía y Respaldo</h2>
+          <p class="section-sub">Fórmulas, disciplina de apuestas y exportación de datos</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Respaldo y Datos Locales</h3>
+        </div>
+        <p class="card-note" style="margin-bottom:10px;">
+          Todo se guarda automáticamente en el <code>localStorage</code> de tu navegador (no se envía a ningún servidor). Haz un respaldo periódico si cambias de navegador o limpias caché.
+        </p>
+        <div class="grid-2">
+          <button class="btn btn-sm" id="exportJsonBtn">Exportar JSON</button>
+          <button class="btn btn-sm" id="exportCsvBtn">Exportar CSV (Excel)</button>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            Importar JSON
+            <input id="importJsonInput" type="file" accept="application/json,.json" style="display:none;" />
+          </label>
+          <button class="btn btn-sm btn-danger" id="resetAllBtn">Borrar todo</button>
+        </div>
+      </div>
+
+      <details open>
+        <summary>Fórmulas clave: ROI, Yield y Winrate</summary>
+        <ul>
+          <li><strong>Profit Neto:</strong> Suma de ganancias/pérdidas de apuestas resueltas (Ganada: <code>monto × (cuota - 1)</code>, Perdida: <code>-monto</code>, Nula: <code>0</code>, Cashout: <code>retorno - monto</code>).</li>
+          <li><strong>ROI (%):</strong> <code>(Profit Neto / Bankroll Inicial) × 100</code>. Mide cuánto creció tu capital total.</li>
+          <li><strong>Yield (%):</strong> <code>(Profit Neto / Total Apostado Resuelto) × 100</code>. Mide la calidad real de tus pronósticos. Un Yield sostenido entre <code>+3%</code> y <code>+8%</code> en volumen alto es excelente.</li>
+          <li><strong>Winrate (%):</strong> <code>Ganadas / (Ganadas + Perdidas) × 100</code>. No incluye pendientes ni nulas. A cuota <code>1.91</code> necesitas al menos <code>52.4%</code> para quedar en break-even.</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>Guía de Stakes (Disciplina)</summary>
+        <ul>
+          <li><strong>Stake 1 (1u):</strong> Picks de valor estándar, Player Props NBA de mayor varianza, mercados secundarios.</li>
+          <li><strong>Stake 2 (2u):</strong> Confianza media-alta con buena lectura de matchup, minutos y línea favorable.</li>
+          <li><strong>Stake 3 (3u):</strong> Ventaja clara confirmada (ej. lesión de titular confirmada o cuota muy por encima del cierre).</li>
+          <li><strong>Stake 5 (5u):</strong> Excepcional. Nunca debe ser diario; usarlo mal destruye meses de trabajo.</li>
+          <li><strong>Redondeo:</strong> Apostar cifras redondas en Betano/Stake/Rushbet ayuda a mantener orden contable y reduce patrones artificiales de staking exacto.</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>¿Cuándo recalcular la unidad y usar Stop Loss?</summary>
+        <ul>
+          <li><strong>Recálculo de unidad:</strong> Si usas modo fijo/manual, recalcula cuando tu bankroll suba o baje al menos <code>10%–15%</code>. En modo dinámico se ajusta automáticamente con cada apuesta liquidada.</li>
+          <li><strong>Stop Loss diario:</strong> Recomendado entre <code>3%</code> y <code>5%</code> del bankroll. Si lo alcanzas, para por el día. El tilt cuesta más que cualquier mala racha.</li>
+          <li><strong>Racha negativa:</strong> Las rachas de 4 a 7 pérdidas seguidas son estadísticamente normales incluso con ventaja real. No dobles stake (evita Martingala).</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>¿Cómo funciona el marcador en vivo y el OCR?</summary>
+        <ul>
+          <li><strong>Progreso manual vs API en vivo:</strong> Esta app es 100% client-side (un solo archivo HTML sin backend). Los botones <code>+1</code>, <code>+2</code> y <code>+3</code> actualizan al instante. Para estadísticas automáticas en vivo (NBA/Fútbol/Esports) habría que conectar una API deportiva externa (ej. API-Sports, BallDontLie o Sportradar) mediante un proxy backend seguro.</li>
+          <li><strong>OCR con Tesseract.js:</strong> Lee imágenes directamente en tu celular. Usa capturas nítidas, recortadas al ticket. Si el resultado tiene algún número erróneo, corrígelo antes de pulsar guardar.</li>
+        </ul>
+      </details>
+    </section>
+  </main>
+
+  <!-- Floating Add Button -->
+  <button class="fab" id="fabAddBet" title="Nueva apuesta" aria-label="Nueva apuesta">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+    </svg>
+  </button>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-tab="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+          <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+          <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
+        </svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-btn" data-tab="bankroll">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+          <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+          <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
+        </svg>
+        <span>Bankroll</span>
+      </button>
+      <button class="nav-btn" data-tab="tracker">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="8" y1="6" x2="21" y2="6"></line>
+          <line x1="8" y1="12" x2="21" y2="12"></line>
+          <line x1="8" y1="18" x2="21" y2="18"></line>
+          <line x1="3" y1="6" x2="3.01" y2="6"></line>
+          <line x1="3" y1="12" x2="3.01" y2="12"></line>
+          <line x1="3" y1="18" x2="3.01" y2="18"></line>
+        </svg>
+        <span>Tracker</span>
+      </button>
+      <button class="nav-btn" data-tab="ocr">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
+          <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+          <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
+          <path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+          <line x1="7" y1="12" x2="17" y2="12"></line>
+        </svg>
+        <span>OCR</span>
+      </button>
+      <button class="nav-btn" data-tab="guide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <span>Guía</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal: Nueva / Editar Apuesta -->
+  <div class="modal-backdrop" id="betModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="betModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title" id="betModalTitle">Nueva Apuesta</h3>
+        <button class="icon-btn" id="closeBetModalBtn" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="betForm">
+        <input type="hidden" id="fId" />
+        <div class="form-grid">
+          <div class="field">
+            <label for="fFecha">Fecha</label>
+            <input id="fFecha" type="date" class="input" required />
+          </div>
+          <div class="field">
+            <label for="fCasa">Casa</label>
+            <select id="fCasa" class="select">
+              <option value="Betano">Betano</option>
+              <option value="Stake">Stake</option>
+              <option value="Rushbet">Rushbet</option>
+              <option value="Otra">Otra</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fDeporte">Deporte / Categoría</label>
+            <select id="fDeporte" class="select">
+              <option value="NBA Player Props">NBA Player Props</option>
+              <option value="Fútbol">Fútbol</option>
+              <option value="Esports">Esports</option>
+              <option value="Surebet">Surebet</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fMercado">Mercado</label>
+            <input id="fMercado" type="text" list="marketSuggestions" class="input" placeholder="Puntos, PRA, Goles..." required />
+            <datalist id="marketSuggestions"></datalist>
+          </div>
+          <div class="field col-span-2">
+            <label for="fPartido">Partido / Evento</label>
+            <input id="fPartido" type="text" class="input" placeholder="Ej: Lakers vs Nuggets" required />
+          </div>
+          <div class="field col-span-2">
+            <label for="fPronostico">Pronóstico / Selección</label>
+            <input id="fPronostico" type="text" class="input" placeholder="Ej: LeBron James Más de 24.5 pts" required />
+          </div>
+          <div class="field">
+            <label for="fCuota">Cuota (decimal)</label>
+            <input id="fCuota" type="number" step="0.01" min="1.01" class="input tabular" placeholder="1.85" required />
+          </div>
+          <div class="field">
+            <label for="fEstado">Estado</label>
+            <select id="fEstado" class="select">
+              <option value="Pendiente">Pendiente</option>
+              <option value="Ganada">Ganada</option>
+              <option value="Perdida">Perdida</option>
+              <option value="Nula">Nula</option>
+              <option value="Cashout">Cashout</option>
+            </select>
+          </div>
+
+          <div class="field col-span-2">
+            <label>Atajo de Stake (redondeo automático por casa)</label>
+            <div class="stake-quick-grid">
+              <button type="button" class="chip" data-fstake="1">S1 (1u)</button>
+              <button type="button" class="chip" data-fstake="2">S2 (2u)</button>
+              <button type="button" class="chip" data-fstake="3">S3 (3u)</button>
+              <button type="button" class="chip" data-fstake="5">S5 (5u)</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fStake">Stake (unidades)</label>
+            <input id="fStake" type="number" step="0.1" min="0.05" class="input tabular" placeholder="1" />
+          </div>
+          <div class="field">
+            <label for="fMonto">Monto apostado</label>
+            <input id="fMonto" type="number" step="0.01" min="0.01" class="input tabular" placeholder="10.00" required />
+          </div>
+
+          <div class="field col-span-2" id="fCashoutWrap" style="display:none;">
+            <label for="fCashout">Retorno total de Cashout (lo que recibiste)</label>
+            <input id="fCashout" type="number" step="0.01" min="0" class="input tabular" placeholder="Ej: 14.50" />
+          </div>
+
+          <div class="col-span-2" style="padding:10px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--border);">
+            <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:8px;">MARCADOR / LÍNEA OBJETIVO (opcional, ideal para Props)</div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="fDireccion">Tipo de línea</label>
+                <select id="fDireccion" class="select">
+                  <option value="over">Más de</option>
+                  <option value="under">Menos de</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fLinea">Línea objetivo</label>
+                <input id="fLinea" type="number" step="0.5" class="input tabular" placeholder="Ej: 24.5" />
+              </div>
+              <div class="field">
+                <label for="fUnidadLbl">Etiqueta (ej. pts, ast, PRA)</label>
+                <input id="fUnidadLbl" type="text" class="input" placeholder="pts" />
+              </div>
+              <div class="field">
+                <label for="fProgreso">Progreso actual</label>
+                <input id="fProgreso" type="number" step="0.5" min="0" class="input tabular" placeholder="0" />
+              </div>
+            </div>
+          </div>
+
+          <div class="field col-span-2">
+            <label for="fNotas">Notas / Análisis breve</label>
+            <input id="fNotas" type="text" class="input" placeholder="Opcional: lesión rival, ventaja de ritmo, CLV..." />
+          </div>
+        </div>
+
+        <div id="fPreviewBox" style="margin-top:10px;padding:9px 11px;border-radius:9px;background:var(--surface-soft);border:1px solid var(--border);font-size:12px;display:flex;justify-content:space-between;" class="tabular">
+          <span>Ganancia potencial: <strong id="fPotWin" class="pos">—</strong></span>
+          <span>Retorno: <strong id="fPotRet">—</strong></span>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button type="button" class="btn" style="flex:1;" id="cancelBetModalBtn">Cancelar</button>
+          <button type="submit" class="btn btn-primary" style="flex:2;" id="saveBetBtn">Guardar Apuesta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Cashout rápido -->
+  <div class="modal-backdrop" id="cashoutModalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:400px;">
+      <div class="modal-head">
+        <h3 class="modal-title">Registrar Cashout</h3>
+        <button class="icon-btn" id="closeCashoutBtn" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="card-note" id="cashoutInfoText" style="margin-bottom:10px;"></p>
+      <div class="field">
+        <label for="quickCashoutInput">Monto total recibido (no solo la ganancia)</label>
+        <input id="quickCashoutInput" type="number" step="0.01" min="0" class="input tabular" />
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="btn" style="flex:1;" id="cancelCashoutBtn">Cancelar</button>
+        <button class="btn btn-accent" style="flex:1;" id="confirmCashoutBtn">Aplicar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "edgebank_v1";
+
+      const MARKETS_BY_SPORT = {
+        "NBA Player Props": [
+          "Puntos", "Asistencias", "Rebotes", "PRA (Pts+Reb+Ast)",
+          "PR (Pts+Reb)", "PA (Pts+Ast)", "RA (Reb+Ast)",
+          "Triples Anotados", "Robos + Tapones", "Doble-Doble"
+        ],
+        "Fútbol": [
+          "1X2 / Ganador", "Más/Menos Goles", "Ambos Anotan (BTTS)",
+          "Hándicap Asiático", "Doble Oportunidad", "Córners",
+          "Tarjetas", "Remates a Puerta"
+        ],
+        "Esports": [
+          "Ganador Serie", "Ganador Mapa", "Hándicap Mapas",
+          "Total Mapas (O/U)", "Total Rondas", "Total Kills", "First Blood"
+        ],
+        "Surebet": [
+          "Arbitraje 2 vías", "Arbitraje 3 vías", "Middle / Value"
+        ],
+        "Otro": ["Ganador", "Hándicap", "Over/Under", "Especial"]
+      };
+
+      const STAKE_TIERS = [
+        { stake: 1, label: "Stake 1", desc: "Baja / Player Props NBA / Value" },
+        { stake: 2, label: "Stake 2", desc: "Media / Confianza estándar" },
+        { stake: 3, label: "Stake 3", desc: "Alta / Ventaja clara confirmada" },
+        { stake: 5, label: "Stake 5", desc: "Máxima / Uso muy excepcional" }
+      ];
+
+      function todayISO() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+
+      function daysAgoISO(n) {
+        const d = new Date();
+        d.setDate(d.getDate() - n);
+        const pad = (x) => String(x).padStart(2, "0");
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+
+      function uid() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function defaultState() {
+        return {
+          theme: "dark",
+          isDemo: true,
+          breakdownGroup: "deporte",
+          config: {
+            currency: "S/ ",
+            initialBankroll: 1000,
+            unitPct: 1,
+            unitMode: "dinamico",
+            lockedUnitBase: 1000,
+            stopLossPct: 5,
+            defaultHouse: "Betano",
+            rounding: {
+              Betano: 1,
+              Stake: 0.5,
+              Rushbet: 5,
+              Otra: 1
+            },
+            roundDir: "nearest",
+            geminiKey: "",
+            geminiModel: "gemini-2.5-flash"
+          },
+          bets: [
+            {
+              id: "demo-1",
+              fecha: todayISO(),
+              deporte: "NBA Player Props",
+              partido: "Lakers vs Nuggets",
+              mercado: "Puntos",
+              pronostico: "LeBron James Más de 24.5 pts",
+              casa: "Betano",
+              cuota: 1.88,
+              stake: 2,
+              monto: 20,
+              estado: "Pendiente",
+              cashoutMonto: null,
+              direccion: "over",
+              lineaObjetivo: 24.5,
+              unidadEtiqueta: "pts",
+              progresoActual: 16,
+              notas: "Ejemplo pendiente: usa +1, +2 o +3 para probar el marcador."
+            },
+            {
+              id: "demo-2",
+              fecha: todayISO(),
+              deporte: "Fútbol",
+              partido: "Alianza Lima vs Cristal",
+              mercado: "Más/Menos Goles",
+              pronostico: "Más de 2.5 goles",
+              casa: "Rushbet",
+              cuota: 1.95,
+              stake: 1.5,
+              monto: 15,
+              estado: "Pendiente",
+              cashoutMonto: null,
+              direccion: "over",
+              lineaObjetivo: 2.5,
+              unidadEtiqueta: "goles",
+              progresoActual: 2,
+              notas: "Ejemplo de fútbol en curso."
+            },
+            {
+              id: "demo-3",
+              fecha: daysAgoISO(1),
+              deporte: "NBA Player Props",
+              partido: "Celtics vs Bucks",
+              mercado: "PRA (Pts+Reb+Ast)",
+              pronostico: "Jayson Tatum Más de 41.5 PRA",
+              casa: "Stake",
+              cuota: 1.92,
+              stake: 2,
+              monto: 20,
+              estado: "Ganada",
+              cashoutMonto: null,
+              direccion: "over",
+              lineaObjetivo: 41.5,
+              unidadEtiqueta: "PRA",
+              progresoActual: 45,
+              notas: "Cerró con ventaja de 3.5."
+            },
+            {
+              id: "demo-4",
+              fecha: daysAgoISO(2),
+              deporte: "Esports",
+              partido: "Vitality vs NAVI (CS2)",
+              mercado: "Ganador Serie",
+              pronostico: "Vitality gana la serie",
+              casa: "Betano",
+              cuota: 1.72,
+              stake: 3,
+              monto: 30,
+              estado: "Ganada",
+              cashoutMonto: null,
+              direccion: "over",
+              lineaObjetivo: 1.5,
+              unidadEtiqueta: "mapas",
+              progresoActual: 2,
+              notas: "2-1 en mapas."
+            },
+            {
+              id: "demo-5",
+              fecha: daysAgoISO(2),
+              deporte: "Fútbol",
+              partido: "Real Madrid vs Sevilla",
+              mercado: "Ambos Anotan (BTTS)",
+              pronostico: "Sí anotan ambos",
+              casa: "Rushbet",
+              cuota: 1.85,
+              stake: 1,
+              monto: 10,
+              estado: "Perdida",
+              cashoutMonto: null,
+              direccion: "over",
+              lineaObjetivo: null,
+              unidadEtiqueta: "",
+              progresoActual: 0,
+              notas: "Terminó 2-0."
+            },
+            {
+              id: "demo-6",
+              fecha: daysAgoISO(1),
+              deporte: "Surebet",
+              partido: "Arb: Sinner vs Alcaraz",
+              mercado: "Arbitraje 2 vías",
+              pronostico: "Betano 2.12 / Stake 2.02",
+              casa: "Stake",
+              cuota: 1.03,
+              stake: 5,
+              monto: 100,
+              estado: "Ganada",
+              cashoutMonto: null,
+              direccion: "over",
+              lineaObjetivo: null,
+              unidadEtiqueta: "",
+              progresoActual: 0,
+              notas: "Arbitraje +3.4% garantizado."
+            }
+          ]
+        };
+      }
+
+      let state = loadState();
+      let filters = { status: "Todas", sport: "Todos", search: "" };
+      let cashoutTargetId = null;
+      let ocrImageDataUrl = null;
+      let ocrFileBlob = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const def = defaultState();
+          return {
+            ...def,
+            ...parsed,
+            config: {
+              ...def.config,
+              ...(parsed.config || {}),
+              rounding: {
+                ...def.config.rounding,
+                ...((parsed.config && parsed.config.rounding) || {})
+              }
+            },
+            bets: Array.isArray(parsed.bets) ? parsed.bets : []
+          };
+        } catch (err) {
+          console.warn("Error leyendo localStorage:", err);
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast("No se pudo guardar en localStorage");
+        }
+      }
+
+      // Money & Rounding Helpers
+      function fmt(val, withSign = false) {
+        const cur = state.config.currency || "S/ ";
+        const n = Number(val) || 0;
+        const abs = Math.abs(n).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+        if (n < 0) return `-${cur}${abs}`;
+        if (withSign && n > 0) return `+${cur}${abs}`;
+        return `${cur}${abs}`;
+      }
+
+      function fmtNum(val, dec = 2) {
+        return (Number(val) || 0).toLocaleString("en-US", {
+          minimumFractionDigits: dec,
+          maximumFractionDigits: dec
+        });
+      }
+
+      function roundForHouse(amount, house) {
+        const step = Number(state.config.rounding[house] ?? 1) || 1;
+        const dir = state.config.roundDir || "nearest";
+        if (amount <= 0) return 0;
+        let out = amount / step;
+        if (dir === "floor") out = Math.floor(out + 1e-9);
+        else if (dir === "ceil") out = Math.ceil(out - 1e-9);
+        else out = Math.round(out);
+        const rounded = out * step;
+        return Math.max(step, Number(rounded.toFixed(2)));
+      }
+
+      function calcBetProfit(bet) {
+        const m = Number(bet.monto) || 0;
+        const q = Number(bet.cuota) || 0;
+        switch (bet.estado) {
+          case "Ganada": return m * (q - 1);
+          case "Perdida": return -m;
+          case "Cashout": return (Number(bet.cashoutMonto) || 0) - m;
+          case "Nula":
+          case "Pendiente":
+          default: return 0;
+        }
+      }
+
+      function getUnitBase(currentBank) {
+        const mode = state.config.unitMode;
+        if (mode === "fijo") return Number(state.config.initialBankroll) || 1000;
+        if (mode === "bloqueado") return Number(state.config.lockedUnitBase || state.config.initialBankroll) || 1000;
+        return Math.max(0, currentBank);
+      }
+
+      function computeStats() {
+        const initial = Number(state.config.initialBankroll) || 0;
+        let profitNet = 0;
+        let settledVolume = 0;
+        let pendingAmt = 0;
+        let pendingCnt = 0;
+        let wins = 0;
+        let losses = 0;
+        let voids = 0;
+        let cashouts = 0;
+        let oddsSum = 0;
+        let oddsCnt = 0;
+
+        const today = todayISO();
+        let todayProfit = 0;
+        let todayPending = 0;
+
+        const sorted = [...state.bets].sort((a, b) => {
+          if (a.fecha !== b.fecha) return a.fecha.localeCompare(b.fecha);
+          return a.id.localeCompare(b.id);
+        });
+
+        const curve = [{ label: "Ini", bank: initial, profit: 0 }];
+
+        for (const bet of sorted) {
+          const m = Number(bet.monto) || 0;
+          const q = Number(bet.cuota) || 0;
+          const p = calcBetProfit(bet);
+
+          if (bet.estado === "Pendiente") {
+            pendingAmt += m;
+            pendingCnt += 1;
+            if (bet.fecha === today) todayPending += m;
+            continue;
+          }
+
+          profitNet += p;
+          if (bet.estado !== "Nula") settledVolume += m;
+          if (bet.estado === "Ganada") wins += 1;
+          else if (bet.estado === "Perdida") losses += 1;
+          else if (bet.estado === "Nula") voids += 1;
+          else if (bet.estado === "Cashout") cashouts += 1;
+
+          if (q > 1) {
+            oddsSum += q;
+            oddsCnt += 1;
+          }
+          if (bet.fecha === today) todayProfit += p;
+
+          curve.push({
+            label: bet.fecha.slice(5),
+            match: bet.partido,
+            bank: initial + profitNet,
+            profit: p
+          });
+        }
+
+        const currentBank = initial + profitNet;
+        const availableBank = currentBank - pendingAmt;
+        const unitBase = getUnitBase(currentBank);
+        const unitVal = unitBase * ((Number(state.config.unitPct) || 1) / 100);
+        const stopLossAmt = currentBank * ((Number(state.config.stopLossPct) || 5) / 100);
+
+        const roi = initial > 0 ? (profitNet / initial) * 100 : 0;
+        const yieldPct = settledVolume > 0 ? (profitNet / settledVolume) * 100 : 0;
+        const winrate = (wins + losses) > 0 ? (wins / (wins + losses)) * 100 : 0;
+        const avgOdds = oddsCnt > 0 ? oddsSum / oddsCnt : 0;
+
+        // Current streak (excluding Pendiente and Nula; cashout neutral unless positive/negative)
+        let streakType = null;
+        let streakCount = 0;
+        const resolvedDesc = [...state.bets]
+          .filter((b) => b.estado === "Ganada" || b.estado === "Perdida")
+          .sort((a, b) => (b.fecha + b.id).localeCompare(a.fecha + a.id));
+        for (const b of resolvedDesc) {
+          if (!streakType) {
+            streakType = b.estado;
+            streakCount = 1;
+          } else if (b.estado === streakType) {
+            streakCount += 1;
+          } else {
+            break;
+          }
+        }
+
+        return {
+          initial,
+          currentBank,
+          availableBank,
+          profitNet,
+          settledVolume,
+          pendingAmt,
+          pendingCnt,
+          wins,
+          losses,
+          voids,
+          cashouts,
+          roi,
+          yieldPct,
+          winrate,
+          avgOdds,
+          todayProfit,
+          todayPending,
+          unitBase,
+          unitVal,
+          stopLossAmt,
+          streakType,
+          streakCount,
+          curve
+        };
+      }
+
+      // Toast
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+      }
+
+      // Theme
+      function applyTheme() {
+        const isLight = state.theme === "light";
+        document.documentElement.setAttribute("data-theme", isLight ? "light" : "dark");
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", isLight ? "#f3f5f8" : "#0b0f14");
+        const icon = document.getElementById("themeIcon");
+        if (icon) {
+          icon.innerHTML = isLight
+            ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>'
+            : '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
+        }
+      }
+
+      // Tabs
+      function switchTab(name) {
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        const panel = document.getElementById(`tab-${name}`);
+        const navBtn = document.querySelector(`.nav-btn[data-tab="${name}"]`);
+        if (panel) panel.classList.add("active");
+        if (navBtn) navBtn.classList.add("active");
+        const fab = document.getElementById("fabAddBet");
+        if (fab) fab.style.display = (name === "dashboard" || name === "tracker") ? "grid" : "none";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // Progress evaluation
+      function evalProgress(bet) {
+        const target = bet.lineaObjetivo !== null && bet.lineaObjetivo !== undefined && bet.lineaObjetivo !== "" ? Number(bet.lineaObjetivo) : null;
+        if (target === null || Number.isNaN(target)) return null;
+        const curr = Number(bet.progresoActual) || 0;
+        const dir = bet.direccion || "over";
+        const lbl = bet.unidadEtiqueta ? ` ${bet.unidadEtiqueta}` : "";
+        const isHalf = Math.abs(target - Math.floor(target)) > 0.01;
+
+        if (dir === "over") {
+          const neededToBeat = isHalf ? Math.ceil(target) : target + 1;
+          const pct = Math.min(100, Math.max(0, (curr / Math.max(0.01, target)) * 100));
+          if (curr > target) {
+            return { status: "covered", pct: 100, badge: "¡CUBRIÓ!", cls: "b-ganada", fill: "var(--primary)", detail: `+${fmtNum(curr - target, isHalf ? 1 : 0)}${lbl} sobre línea` };
+          }
+          if (!isHalf && curr === target) {
+            return { status: "push", pct: 100, badge: "EN LÍNEA (Nula)", cls: "b-nula", fill: "var(--warn)", detail: `Falta 1${lbl} para ganar` };
+          }
+          const rem = neededToBeat - curr;
+          const exactRem = target - curr;
+          return {
+            status: "pending",
+            pct,
+            badge: `Faltan ${fmtNum(exactRem, isHalf ? 1 : 0)}${lbl}`,
+            cls: "b-pendiente",
+            fill: pct >= 75 ? "var(--warn)" : "var(--accent)",
+            detail: `Necesita llegar a ${neededToBeat}${lbl} (falta ${rem})`
+          };
+        } else {
+          // UNDER
+          const pct = Math.min(100, Math.max(0, (curr / Math.max(0.01, target)) * 100));
+          if (curr > target) {
+            return { status: "busted", pct: 100, badge: "SUPERADA", cls: "b-perdida", fill: "var(--danger)", detail: `+${fmtNum(curr - target, isHalf ? 1 : 0)}${lbl} arriba de la línea` };
+          }
+          if (!isHalf && curr === target) {
+            return { status: "push", pct: 100, badge: "EN LÍNEA (Nula)", cls: "b-nula", fill: "var(--warn)", detail: `1${lbl} más y se pierde` };
+          }
+          const margin = target - curr;
+          return {
+            status: "safe",
+            pct,
+            badge: `Margen: ${fmtNum(margin, isHalf ? 1 : 0)}${lbl}`,
+            cls: pct >= 80 ? "b-pendiente" : "b-ganada",
+            fill: pct >= 80 ? "var(--warn)" : "var(--primary)",
+            detail: `Debe mantenerse debajo de ${target}${lbl}`
+          };
+        }
+      }
+
+      // Render Header
+      function renderHeader(st) {
+        document.getElementById("headerBankroll").textContent = fmt(st.currentBank);
+        document.getElementById("headerUnitText").textContent = `1u = ${fmt(st.unitVal)} (${state.config.unitPct}%)`;
+        const dayEl = document.getElementById("headerDayPL");
+        dayEl.textContent = `Hoy: ${fmt(st.todayProfit, true)}`;
+        dayEl.className = "bank-pill-lbl " + (st.todayProfit > 0 ? "pos" : st.todayProfit < 0 ? "neg" : "");
+        document.getElementById("demoBanner").style.display = state.isDemo && state.bets.length > 0 ? "flex" : "none";
+      }
+
+      // Render Dashboard
+      function renderDashboard(st) {
+        const profitUnits = st.unitVal > 0 ? st.profitNet / st.unitVal : 0;
+
+        document.getElementById("kpiBankroll").textContent = fmt(st.currentBank);
+        document.getElementById("kpiAvailable").textContent = `Disp: ${fmt(st.availableBank)}`;
+
+        const profEl = document.getElementById("kpiProfit");
+        profEl.textContent = fmt(st.profitNet, true);
+        profEl.className = "kpi-value " + (st.profitNet > 0 ? "pos" : st.profitNet < 0 ? "neg" : "");
+        document.getElementById("kpiProfitUnits").textContent = `${profitUnits >= 0 ? "+" : ""}${fmtNum(profitUnits)} u`;
+
+        const roiEl = document.getElementById("kpiROI");
+        roiEl.textContent = `${st.roi >= 0 ? "+" : ""}${fmtNum(st.roi, 1)}%`;
+        roiEl.className = "kpi-value " + (st.roi > 0 ? "pos" : st.roi < 0 ? "neg" : "");
+        document.getElementById("kpiStakeInfo").textContent = `1u = ${fmt(st.unitVal)}`;
+
+        const yEl = document.getElementById("kpiYield");
+        yEl.textContent = `${st.yieldPct >= 0 ? "+" : ""}${fmtNum(st.yieldPct, 1)}%`;
+        yEl.className = "kpi-value " + (st.yieldPct > 0 ? "pos" : st.yieldPct < 0 ? "neg" : "");
+        document.getElementById("kpiVolume").textContent = `Vol: ${fmt(st.settledVolume)}`;
+
+        document.getElementById("kpiWinrate").textContent = `${fmtNum(st.winrate, 1)}%`;
+        document.getElementById("kpiRecord").textContent = `${st.wins}G - ${st.losses}P - ${st.voids}N - ${st.cashouts}CO`;
+
+        document.getElementById("kpiPendingAmt").textContent = fmt(st.pendingAmt);
+        document.getElementById("kpiPendingCnt").textContent = `${st.pendingCnt} pendiente${st.pendingCnt === 1 ? "" : "s"}`;
+
+        const strEl = document.getElementById("kpiStreak");
+        if (st.streakCount > 0) {
+          const sign = st.streakType === "Ganada" ? "+" : "-";
+          const lbl = st.streakType === "Ganada" ? "G" : "P";
+          strEl.textContent = `${sign}${st.streakCount}${lbl}`;
+          strEl.className = "kpi-value " + (st.streakType === "Ganada" ? "pos" : "neg");
+        } else {
+          strEl.textContent = "0";
+          strEl.className = "kpi-value";
+        }
+        document.getElementById("kpiAvgOdds").textContent = st.avgOdds > 0 ? fmtNum(st.avgOdds, 2) : "—";
+        document.getElementById("kpiBreakeven").textContent = st.avgOdds > 1 ? `BE: ${fmtNum((1 / st.avgOdds) * 100, 1)}%` : "BE: —";
+        document.getElementById("kpiStreakSub").textContent = st.streakCount > 0 ? (st.streakType === "Ganada" ? "Victorias seg." : "Derrotas seg.") : "Sin racha";
+
+        // Stop Loss
+        const dailyLoss = st.todayProfit < 0 ? Math.abs(st.todayProfit) : 0;
+        const slPct = st.stopLossAmt > 0 ? Math.min(100, (dailyLoss / st.stopLossAmt) * 100) : 0;
+        document.getElementById("stopLossText").textContent = `P/L hoy: ${fmt(st.todayProfit, true)}`;
+        document.getElementById("stopLossLimitText").textContent = `Límite: -${fmt(st.stopLossAmt)} (${state.config.stopLossPct}%)`;
+        const bar = document.getElementById("stopLossBar");
+        const badge = document.getElementById("stopLossBadge");
+        const adv = document.getElementById("stopLossAdvice");
+        bar.style.width = `${slPct}%`;
+
+        if (slPct >= 100) {
+          bar.style.background = "var(--danger)";
+          badge.className = "badge b-perdida";
+          badge.textContent = "LÍMITE ALCANZADO";
+          adv.textContent = "Stop Loss activado. Detén las apuestas por hoy y revisa tu plan con mente fría mañana.";
+        } else if (slPct >= 70) {
+          bar.style.background = "var(--warn)";
+          badge.className = "badge b-pendiente";
+          badge.textContent = "Cerca del límite";
+          adv.textContent = `Has consumido ${fmtNum(slPct, 0)}% de tu Stop Loss diario. Reduce exposición o evita entrar en vivo.`;
+        } else {
+          bar.style.background = "var(--primary)";
+          badge.className = "badge b-ganada";
+          badge.textContent = "Dentro del límite";
+          adv.textContent = st.todayPending > 0
+            ? `Tienes ${fmt(st.todayPending)} en juego hoy. Mantén el límite diario bajo control.`
+            : "Disciplina intacta. Sigue tu gestión de unidades sin improvisar.";
+        }
+
+        // Smart Alerts
+        const alerts = [];
+        if (slPct >= 100) {
+          alerts.push({
+            cls: "alert-danger",
+            title: "Stop Loss diario alcanzado",
+            body: `Perdiste ${fmt(dailyLoss)} hoy (límite: ${fmt(st.stopLossAmt)}). No realices más apuestas hoy.`
+          });
+        }
+        if (st.streakType === "Perdida" && st.streakCount >= 5) {
+          alerts.push({
+            cls: "alert-danger",
+            title: `Alerta crítica de racha (${st.streakCount} pérdidas seguidas)`,
+            body: "Riesgo alto de tilt. Pausa 24h, NO subas el stake y revisa si estás forzando picks o cuotas sin valor."
+          });
+        } else if (st.streakType === "Perdida" && st.streakCount >= 3) {
+          alerts.push({
+            cls: "alert-warn",
+            title: `Racha negativa (${st.streakCount} pérdidas)`,
+            body: "Mantén stake plano o baja a Stake 1 hasta estabilizar. La varianza es parte del proceso."
+          });
+        } else if (st.streakType === "Ganada" && st.streakCount >= 4) {
+          alerts.push({
+            cls: "alert-success",
+            title: `Excelente racha (+${st.streakCount} ganadas)`,
+            body: "Evita el exceso de confianza: mantén tus unidades según la guía de Stakes."
+          });
+        }
+
+        if (state.config.unitMode === "bloqueado") {
+          const drift = Math.abs(st.currentBank - st.unitBase) / Math.max(1, st.unitBase);
+          if (drift >= 0.1) {
+            alerts.push({
+              cls: "alert-info",
+              title: "Tu bankroll cambió más de 10%",
+              body: `Tu unidad sigue fijada sobre ${fmt(st.unitBase)}. Puedes recalcularla a ${fmt(st.currentBank)}.`,
+              action: `<button class="btn btn-xs btn-accent" id="alertRecalcBtn">Recalcular</button>`
+            });
+          }
+        }
+
+        const alertsBox = document.getElementById("alertsBox");
+        alertsBox.innerHTML = alerts.map((a) => `
+          <div class="alert ${a.cls}">
+            <div><span class="alert-title">${escapeHtml(a.title)}</span>${escapeHtml(a.body)}</div>
+            ${a.action || ""}
+          </div>
+        `).join("");
+
+        const recalcQuick = document.getElementById("alertRecalcBtn");
+        if (recalcQuick) {
+          recalcQuick.addEventListener("click", () => {
+            state.config.lockedUnitBase = Number(st.currentBank.toFixed(2));
+            saveState();
+            renderAll();
+            showToast(`Unidad recalculada sobre ${fmt(st.currentBank)}`);
+          });
+        }
+
+        // Chart
+        renderBankrollChart(st);
+
+        // Breakdown
+        renderBreakdown();
+
+        // Pending preview
+        const pendings = state.bets.filter((b) => b.estado === "Pendiente");
+        const pendContainer = document.getElementById("dashPendingList");
+        if (pendings.length === 0) {
+          pendContainer.innerHTML = `<div class="empty-state" style="padding:14px;">No tienes apuestas pendientes ahora mismo.</div>`;
+        } else {
+          pendContainer.innerHTML = pendings.slice(0, 3).map((b) => renderBetCardHTML(b, true)).join("");
+          bindBetCardEvents(pendContainer);
+        }
+      }
+
+      function renderBankrollChart(st) {
+        const wrap = document.getElementById("bankrollChart");
+        const data = st.curve;
+        if (data.length < 2) {
+          wrap.innerHTML = `<div class="empty-state" style="padding:20px;">Liquida al menos 1 apuesta para ver la gráfica de evolución.</div>`;
+          return;
+        }
+        const W = 420, H = 185;
+        const padL = 52, padR = 12, padT = 14, padB = 26;
+        const vals = data.map((d) => d.bank);
+        let minV = Math.min(...vals, st.initial);
+        let maxV = Math.max(...vals, st.initial);
+        const span = Math.max(10, maxV - minV);
+        minV -= span * 0.14;
+        maxV += span * 0.14;
+
+        const xOf = (i) => padL + (i / (data.length - 1)) * (W - padL - padR);
+        const yOf = (v) => padT + (1 - (v - minV) / (maxV - minV)) * (H - padT - padB);
+
+        const pts = data.map((d, i) => `${xOf(i).toFixed(1)},${yOf(d.bank).toFixed(1)}`);
+        const linePath = `M ${pts.join(" L ")}`;
+        const areaPath = `${linePath} L ${xOf(data.length - 1).toFixed(1)},${(H - padB).toFixed(1)} L ${xOf(0).toFixed(1)},${(H - padB).toFixed(1)} Z`;
+
+        const baseY = yOf(st.initial);
+        const lastColor = st.profitNet >= 0 ? "var(--primary)" : "var(--danger)";
+        const gradId = "ebGrad";
+        const lastPt = data[data.length - 1];
+
+        document.getElementById("chartRangeLbl").textContent = `${fmt(st.initial)} → ${fmt(st.currentBank)}`;
+
+        wrap.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución del bankroll">
+            <defs>
+              <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${st.profitNet >= 0 ? "#10b981" : "#f43f5e"}" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="${st.profitNet >= 0 ? "#10b981" : "#f43f5e"}" stop-opacity="0.01"/>
+              </linearGradient>
+            </defs>
+            <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="var(--border)" stroke-width="1"/>
+            <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--border)" stroke-width="1"/>
+            <line x1="${padL}" y1="${baseY.toFixed(1)}" x2="${W - padR}" y2="${baseY.toFixed(1)}" stroke="var(--text-dim)" stroke-dasharray="4 4" stroke-width="1"/>
+            <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" fill="var(--text-muted)" font-size="10">${Math.round(maxV)}</text>
+            ${(Math.abs(baseY - padT) >= 14 && Math.abs(baseY - (H - padB)) >= 14) ? `<text x="${padL - 6}" y="${baseY.toFixed(1)}" dy="3" text-anchor="end" fill="var(--text-dim)" font-size="10">${Math.round(st.initial)}</text>` : ""}
+            <text x="${padL - 6}" y="${H - padB}" text-anchor="end" fill="var(--text-muted)" font-size="10">${Math.round(minV)}</text>
+            <path d="${areaPath}" fill="url(#${gradId})"/>
+            <path d="${linePath}" fill="none" stroke="${lastColor}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            ${data.map((d, i) => `
+              <circle cx="${xOf(i).toFixed(1)}" cy="${yOf(d.bank).toFixed(1)}" r="${i === data.length - 1 ? 4 : 2.6}" fill="${i === data.length - 1 ? lastColor : "var(--card)"}" stroke="${lastColor}" stroke-width="1.8">
+                <title>${escapeHtml(d.label)}${d.match ? " · " + escapeHtml(d.match) : ""}: ${fmt(d.bank)}</title>
+              </circle>
+            `).join("")}
+            <text x="${padL}" y="${H - 7}" fill="var(--text-muted)" font-size="10">${escapeHtml(data[0].label)}</text>
+            <text x="${W - padR}" y="${H - 7}" text-anchor="end" fill="var(--text-muted)" font-size="10">${escapeHtml(lastPt.label)}</text>
+          </svg>
+        `;
+      }
+
+      function renderBreakdown() {
+        const groupKey = state.breakdownGroup || "deporte";
+        document.querySelectorAll("#breakdownTabs button").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.group === groupKey);
+        });
+
+        const map = new Map();
+        for (const bet of state.bets) {
+          if (bet.estado === "Pendiente") continue;
+          const key = bet[groupKey] || "Otro";
+          if (!map.has(key)) map.set(key, { name: key, wins: 0, losses: 0, vol: 0, profit: 0 });
+          const row = map.get(key);
+          const m = Number(bet.monto) || 0;
+          if (bet.estado === "Ganada") row.wins += 1;
+          else if (bet.estado === "Perdida") row.losses += 1;
+          if (bet.estado !== "Nula") row.vol += m;
+          row.profit += calcBetProfit(bet);
+        }
+
+        const rows = [...map.values()].sort((a, b) => b.profit - a.profit);
+        const box = document.getElementById("breakdownList");
+        if (rows.length === 0) {
+          box.innerHTML = `<div class="empty-state" style="padding:18px;">Sin apuestas liquidadas todavía.</div>`;
+          return;
+        }
+        box.innerHTML = rows.map((r) => {
+          const wr = (r.wins + r.losses) > 0 ? (r.wins / (r.wins + r.losses)) * 100 : 0;
+          const yld = r.vol > 0 ? (r.profit / r.vol) * 100 : 0;
+          const clr = r.profit > 0 ? "pos" : r.profit < 0 ? "neg" : "";
+          const barClr = wr >= 55 ? "var(--primary)" : wr >= 45 ? "var(--warn)" : "var(--danger)";
+          return `
+            <div class="break-row">
+              <div class="break-top">
+                <span class="break-name">${escapeHtml(r.name)}</span>
+                <div class="break-nums">
+                  <span style="color:var(--text-muted);">${r.wins}G-${r.losses}P (${fmtNum(wr, 0)}%)</span>
+                  <span class="${clr}" style="font-weight:700;">${fmt(r.profit, true)}</span>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div class="bar-track" style="height:6px;flex:1;">
+                  <div class="bar-fill" style="width:${wr.toFixed(1)}%;background:${barClr};"></div>
+                </div>
+                <span class="tabular ${yld >= 0 ? "pos" : "neg"}" style="font-size:11px;font-weight:700;min-width:56px;text-align:right;">Y: ${yld >= 0 ? "+" : ""}${fmtNum(yld, 1)}%</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Render Bankroll Module
+      function renderBankroll(st) {
+        const cfg = state.config;
+        document.getElementById("cfgCurrency").value = cfg.currency;
+        document.getElementById("cfgInitialBank").value = cfg.initialBankroll;
+        document.getElementById("cfgUnitPct").value = cfg.unitPct;
+        document.getElementById("cfgUnitMode").value = cfg.unitMode;
+        document.getElementById("cfgStopLossPct").value = cfg.stopLossPct;
+        document.getElementById("cfgDefaultHouse").value = cfg.defaultHouse;
+        document.getElementById("roundBetano").value = String(cfg.rounding.Betano);
+        document.getElementById("roundStake").value = String(cfg.rounding.Stake);
+        document.getElementById("roundRushbet").value = String(cfg.rounding.Rushbet);
+        document.getElementById("roundDir").value = cfg.roundDir;
+
+        document.getElementById("cfgBaseDisplay").textContent = fmt(st.unitBase);
+        document.getElementById("cfgUnitDisplay").textContent = fmt(st.unitVal);
+        document.getElementById("cfgStopDisplay").textContent = `-${fmt(st.stopLossAmt)}`;
+
+        document.querySelectorAll("[data-preset-pct]").forEach((btn) => {
+          btn.classList.toggle("active", Number(btn.dataset.presetPct) === Number(cfg.unitPct));
+        });
+
+        // Stake Guide (1, 2, 3, 5)
+        const houses = ["Betano", "Stake", "Rushbet"];
+        const guideEl = document.getElementById("stakesGuideList");
+        guideEl.innerHTML = STAKE_TIERS.map((tier) => {
+          const raw = st.unitVal * tier.stake;
+          return `
+            <div class="stake-card">
+              <div class="stake-top">
+                <div>
+                  <span style="font-weight:800;font-size:13.5px;">${tier.label} (${tier.stake}u)</span>
+                  <div style="font-size:11px;color:var(--text-muted);">${tier.desc}</div>
+                </div>
+                <span class="badge b-sport tabular">Exacto: ${fmt(raw)}</span>
+              </div>
+              <div class="stake-houses">
+                ${houses.map((h) => {
+                  const rnd = roundForHouse(raw, h);
+                  const step = cfg.rounding[h];
+                  return `
+                    <div class="house-amt" data-quick-house="${h}" data-quick-stake="${tier.stake}" data-quick-amt="${rnd}" title="Crear apuesta en ${h}">
+                      <div class="house-amt-name">${h}</div>
+                      <div class="house-amt-val">${fmt(rnd)}</div>
+                      <div class="house-amt-raw">múlt. ${step}</div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        guideEl.querySelectorAll("[data-quick-house]").forEach((el) => {
+          el.addEventListener("click", () => {
+            openBetModal({
+              casa: el.dataset.quickHouse,
+              stake: Number(el.dataset.quickStake),
+              monto: Number(el.dataset.quickAmt)
+            });
+          });
+        });
+
+        renderCustomStakeCalc(st);
+        renderSurebetCalc();
+      }
+
+      function renderCustomStakeCalc(st) {
+        const u = Number(document.getElementById("calcStakeUnits").value) || 0;
+        const odds = Number(document.getElementById("calcOdds").value) || 1;
+        const raw = st.unitVal * u;
+        const houses = ["Betano", "Stake", "Rushbet"];
+        document.getElementById("calcStakeResult").innerHTML = `
+          <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:6px;" class="tabular">
+            Monto exacto: <strong>${fmt(raw)}</strong> · Si gana a @${fmtNum(odds)}: <strong>+${fmt(raw * (odds - 1))}</strong>
+          </div>
+          <div class="stake-houses">
+            ${houses.map((h) => {
+              const rnd = roundForHouse(raw, h);
+              const win = rnd * (odds - 1);
+              return `
+                <div class="house-amt" style="cursor:default;">
+                  <div class="house-amt-name">${h}</div>
+                  <div class="house-amt-val">${fmt(rnd)}</div>
+                  <div class="house-amt-raw pos">+${fmt(win)}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      function renderSurebetCalc() {
+        const total = Number(document.getElementById("sbTotal").value) || 0;
+        const o1 = Number(document.getElementById("sbOdds1").value) || 0;
+        const o2 = Number(document.getElementById("sbOdds2").value) || 0;
+        const badge = document.getElementById("surebetEdgeBadge");
+        const out = document.getElementById("sbOutput");
+
+        if (total <= 0 || o1 <= 1 || o2 <= 1) {
+          badge.textContent = "Margen: —";
+          badge.className = "badge b-sport";
+          out.innerHTML = "";
+          return;
+        }
+        const inv = (1 / o1) + (1 / o2);
+        const edgePct = ((1 / inv) - 1) * 100;
+        const s1Raw = (total / inv) / o1;
+        const s2Raw = (total / inv) / o2;
+        const s1 = roundForHouse(s1Raw, "Betano");
+        const s2 = roundForHouse(s2Raw, "Stake");
+        const ret1 = s1 * o1;
+        const ret2 = s2 * o2;
+        const minProfit = Math.min(ret1, ret2) - (s1 + s2);
+
+        if (edgePct > 0) {
+          badge.textContent = `SUREBET +${fmtNum(edgePct, 2)}%`;
+          badge.className = "badge b-ganada";
+        } else {
+          badge.textContent = `Margen: ${fmtNum(edgePct, 2)}%`;
+          badge.className = "badge b-perdida";
+        }
+
+        out.innerHTML = `
+          <div class="grid-2 tabular" style="margin-bottom:6px;">
+            <div style="padding:8px;border-radius:8px;background:var(--surface-soft);border:1px solid var(--border);">
+              <div class="bet-stat-lbl">Cuota A (@${fmtNum(o1)}) · Betano</div>
+              <div style="font-weight:800;font-size:14px;">${fmt(s1)} <span style="font-size:11px;color:var(--text-dim);font-weight:500;">(ex: ${fmt(s1Raw)})</span></div>
+              <div class="bet-stat-lbl">Retorno: ${fmt(ret1)}</div>
+            </div>
+            <div style="padding:8px;border-radius:8px;background:var(--surface-soft);border:1px solid var(--border);">
+              <div class="bet-stat-lbl">Cuota B (@${fmtNum(o2)}) · Stake</div>
+              <div style="font-weight:800;font-size:14px;">${fmt(s2)} <span style="font-size:11px;color:var(--text-dim);font-weight:500;">(ex: ${fmt(s2Raw)})</span></div>
+              <div class="bet-stat-lbl">Retorno: ${fmt(ret2)}</div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;font-size:12px;" class="tabular">
+            <span>Total redondeado: <strong class="nowrap">${fmt(s1 + s2)}</strong></span>
+            <span>Profit mín: <strong class="nowrap ${minProfit >= 0 ? "pos" : "neg"}">${fmt(minProfit, true)}</strong></span>
+          </div>
+        `;
+      }
+
+      // Render Tracker
+      function renderBetCardHTML(bet, compact = false) {
+        const profit = calcBetProfit(bet);
+        const potWin = (Number(bet.monto) || 0) * ((Number(bet.cuota) || 1) - 1);
+        const statusCls = {
+          Pendiente: "b-pendiente",
+          Ganada: "b-ganada",
+          Perdida: "b-perdida",
+          Nula: "b-nula",
+          Cashout: "b-cashout"
+        }[bet.estado] || "b-nula";
+
+        const prog = evalProgress(bet);
+        const showProg = prog && (bet.estado === "Pendiente" || !compact);
+        const unitLbl = bet.unidadEtiqueta ? ` ${escapeHtml(bet.unidadEtiqueta)}` : "";
+        const dirTxt = bet.direccion === "under" ? "Menos de" : "Más de";
+
+        let profitCell = "";
+        if (bet.estado === "Pendiente") {
+          profitCell = `<div class="bet-stat-lbl">Potencial</div><div class="bet-stat-val pos">+${fmt(potWin)}</div>`;
+        } else {
+          profitCell = `<div class="bet-stat-lbl">Resultado</div><div class="bet-stat-val ${profit > 0 ? "pos" : profit < 0 ? "neg" : ""}">${fmt(profit, true)}</div>`;
+        }
+
+        return `
+          <article class="bet-card" data-bet-id="${escapeHtml(bet.id)}">
+            <div class="bet-top">
+              <div style="min-width:0;">
+                <div class="bet-meta">
+                  <span class="badge ${statusCls}">${escapeHtml(bet.estado)}</span>
+                  <span class="badge b-sport">${escapeHtml(bet.deporte)}</span>
+                  <span class="badge b-sport">${escapeHtml(bet.casa)}</span>
+                  <span style="font-size:11px;color:var(--text-dim);">${escapeHtml(bet.fecha)}</span>
+                </div>
+                <h4 class="bet-match">${escapeHtml(bet.partido)}</h4>
+                <p class="bet-pick"><strong>${escapeHtml(bet.mercado)}:</strong> ${escapeHtml(bet.pronostico)}</p>
+              </div>
+            </div>
+
+            <div class="bet-stats">
+              <div>
+                <div class="bet-stat-lbl">Cuota</div>
+                <div class="bet-stat-val">${fmtNum(bet.cuota, 2)}</div>
+              </div>
+              <div>
+                <div class="bet-stat-lbl">Stake</div>
+                <div class="bet-stat-val">${fmtNum(bet.stake, bet.stake % 1 === 0 ? 0 : 2)}u</div>
+              </div>
+              <div>
+                <div class="bet-stat-lbl">Monto</div>
+                <div class="bet-stat-val">${fmt(bet.monto)}</div>
+              </div>
+              <div>${profitCell}</div>
+            </div>
+
+            ${showProg ? `
+              <div class="tracker-prog">
+                <div class="prog-head">
+                  <span class="prog-title">${dirTxt} ${escapeHtml(bet.lineaObjetivo)}${unitLbl} · Actual: <strong>${fmtNum(bet.progresoActual, (Number(bet.progresoActual) % 1 === 0) ? 0 : 1)}${unitLbl}</strong></span>
+                  <span class="badge ${prog.cls}">${escapeHtml(prog.badge)}</span>
+                </div>
+                <div class="bar-track" style="height:8px;">
+                  <div class="bar-fill" style="width:${prog.pct.toFixed(1)}%;background:${prog.fill};"></div>
+                </div>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">${escapeHtml(prog.detail)}</div>
+                ${bet.estado === "Pendiente" ? `
+                  <div class="prog-btns">
+                    <button type="button" class="prog-step minus" data-prog-delta="-1" title="Restar 1">-1</button>
+                    <button type="button" class="prog-step plus" data-prog-delta="1" title="Sumar 1">+1</button>
+                    <button type="button" class="prog-step plus" data-prog-delta="2" title="Sumar 2">+2</button>
+                    <button type="button" class="prog-step plus" data-prog-delta="3" title="Sumar 3">+3</button>
+                    <button type="button" class="btn btn-xs" data-prog-reset="1" title="Poner en 0">0</button>
+                  </div>
+                ` : ""}
+              </div>
+            ` : ""}
+
+            ${bet.notas && !compact ? `<div style="font-size:11.5px;color:var(--text-dim);margin-top:7px;">Nota: ${escapeHtml(bet.notas)}</div>` : ""}
+
+            <div class="bet-actions">
+              <div class="quick-settle">
+                <button type="button" class="settle-btn win ${bet.estado === "Ganada" ? "is-active" : ""}" data-settle="Ganada">Ganada</button>
+                <button type="button" class="settle-btn loss ${bet.estado === "Perdida" ? "is-active" : ""}" data-settle="Perdida">Perdida</button>
+                <button type="button" class="settle-btn void ${bet.estado === "Nula" ? "is-active" : ""}" data-settle="Nula">Nula</button>
+                <button type="button" class="settle-btn cash ${bet.estado === "Cashout" ? "is-active" : ""}" data-settle="Cashout">Cashout</button>
+              </div>
+              <div style="display:flex;gap:5px;">
+                <button type="button" class="btn btn-xs" data-edit="1">Editar</button>
+                ${!compact ? `<button type="button" class="btn btn-xs btn-danger" data-del="1">Borrar</button>` : ""}
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function bindBetCardEvents(container) {
+        container.querySelectorAll(".bet-card").forEach((card) => {
+          const id = card.dataset.betId;
+          const bet = state.bets.find((b) => b.id === id);
+          if (!bet) return;
+
+          card.querySelectorAll("[data-prog-delta]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const delta = Number(btn.dataset.progDelta);
+              bet.progresoActual = Math.max(0, Number(((Number(bet.progresoActual) || 0) + delta).toFixed(1)));
+              saveState();
+              renderAll();
+            });
+          });
+
+          const resetBtn = card.querySelector("[data-prog-reset]");
+          if (resetBtn) {
+            resetBtn.addEventListener("click", () => {
+              bet.progresoActual = 0;
+              saveState();
+              renderAll();
+            });
+          }
+
+          card.querySelectorAll("[data-settle]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const target = btn.dataset.settle;
+              if (target === "Cashout") {
+                openCashoutModal(bet);
+                return;
+              }
+              bet.estado = bet.estado === target ? "Pendiente" : target;
+              if (bet.estado !== "Cashout") bet.cashoutMonto = null;
+              saveState();
+              renderAll();
+              showToast(`Apuesta marcada como ${bet.estado}`);
+            });
+          });
+
+          const editBtn = card.querySelector("[data-edit]");
+          if (editBtn) editBtn.addEventListener("click", () => openBetModal(bet));
+
+          const delBtn = card.querySelector("[data-del]");
+          if (delBtn) {
+            delBtn.addEventListener("click", () => {
+              if (!confirm(`¿Eliminar "${bet.partido}"?`)) return;
+              state.bets = state.bets.filter((b) => b.id !== id);
+              saveState();
+              renderAll();
+              showToast("Apuesta eliminada");
+            });
+          }
+        });
+      }
+
+      function renderTracker() {
+        const q = filters.search.trim().toLowerCase();
+        const filtered = [...state.bets]
+          .sort((a, b) => (b.fecha + b.id).localeCompare(a.fecha + a.id))
+          .filter((b) => {
+            if (filters.status !== "Todas" && b.estado !== filters.status) return false;
+            if (filters.sport !== "Todos" && b.deporte !== filters.sport) return false;
+            if (q) {
+              const hay = `${b.partido} ${b.mercado} ${b.pronostico} ${b.casa} ${b.deporte} ${b.notas || ""}`.toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          });
+
+        const sumProfit = filtered.reduce((acc, b) => acc + calcBetProfit(b), 0);
+        document.getElementById("trackerSummaryBar").innerHTML = `
+          <span>${filtered.length} apuesta${filtered.length === 1 ? "" : "s"}</span>
+          <span>P/L filtro: <strong class="${sumProfit > 0 ? "pos" : sumProfit < 0 ? "neg" : ""}">${fmt(sumProfit, true)}</strong></span>
+        `;
+
+        const list = document.getElementById("betsList");
+        if (filtered.length === 0) {
+          list.innerHTML = `<div class="card empty-state">No hay apuestas que coincidan con los filtros.</div>`;
+          return;
+        }
+        list.innerHTML = filtered.map((b) => renderBetCardHTML(b, false)).join("");
+        bindBetCardEvents(list);
+      }
+
+      // Bet Form Modal
+      function populateMarketSuggestions(sport) {
+        const dl = document.getElementById("marketSuggestions");
+        const arr = MARKETS_BY_SPORT[sport] || MARKETS_BY_SPORT["Otro"];
+        dl.innerHTML = arr.map((m) => `<option value="${escapeHtml(m)}"></option>`).join("");
+      }
+
+      function updateFormPreview() {
+        const monto = Number(document.getElementById("fMonto").value) || 0;
+        const cuota = Number(document.getElementById("fCuota").value) || 0;
+        const potRet = monto * cuota;
+        const potWin = potRet - monto;
+        document.getElementById("fPotWin").textContent = cuota > 1 && monto > 0 ? `+${fmt(potWin)}` : "—";
+        document.getElementById("fPotRet").textContent = cuota > 1 && monto > 0 ? fmt(potRet) : "—";
+        document.getElementById("fCashoutWrap").style.display = document.getElementById("fEstado").value === "Cashout" ? "flex" : "none";
+      }
+
+      function openBetModal(data = {}) {
+        const st = computeStats();
+        const isEdit = Boolean(data.id);
+        document.getElementById("betModalTitle").textContent = isEdit ? "Editar Apuesta" : "Nueva Apuesta";
+        document.getElementById("fId").value = data.id || "";
+        document.getElementById("fFecha").value = data.fecha || todayISO();
+        const casa = data.casa || state.config.defaultHouse || "Betano";
+        document.getElementById("fCasa").value = ["Betano", "Stake", "Rushbet", "Otra"].includes(casa) ? casa : "Otra";
+        const deporte = data.deporte || "NBA Player Props";
+        document.getElementById("fDeporte").value = deporte;
+        populateMarketSuggestions(deporte);
+        document.getElementById("fMercado").value = data.mercado || "";
+        document.getElementById("fPartido").value = data.partido || "";
+        document.getElementById("fPronostico").value = data.pronostico || "";
+        document.getElementById("fCuota").value = data.cuota ?? "";
+        document.getElementById("fEstado").value = data.estado || "Pendiente";
+        const defaultStake = data.stake ?? 1;
+        document.getElementById("fStake").value = defaultStake;
+        const computedMonto = data.monto !== undefined && data.monto !== null && data.monto !== ""
+          ? data.monto
+          : roundForHouse(st.unitVal * Number(defaultStake), document.getElementById("fCasa").value);
+        document.getElementById("fMonto").value = computedMonto;
+        document.getElementById("fCashout").value = data.cashoutMonto ?? "";
+        document.getElementById("fDireccion").value = data.direccion || "over";
+        document.getElementById("fLinea").value = data.lineaObjetivo ?? "";
+        document.getElementById("fUnidadLbl").value = data.unidadEtiqueta || inferUnitLabel(data.mercado || "", deporte);
+        document.getElementById("fProgreso").value = data.progresoActual ?? 0;
+        document.getElementById("fNotas").value = data.notas || "";
+
+        updateFormPreview();
+        document.getElementById("betModalBackdrop").classList.add("open");
+      }
+
+      function closeBetModal() {
+        document.getElementById("betModalBackdrop").classList.remove("open");
+      }
+
+      function inferUnitLabel(mercado, deporte) {
+        const m = String(mercado).toLowerCase();
+        if (m.includes("pra")) return "PRA";
+        if (m.includes("punto")) return "pts";
+        if (m.includes("asist")) return "ast";
+        if (m.includes("rebot")) return "reb";
+        if (m.includes("triple")) return "3pts";
+        if (m.includes("gol")) return "goles";
+        if (m.includes("córner") || m.includes("corner")) return "córners";
+        if (m.includes("tarjeta")) return "tarj";
+        if (m.includes("kill")) return "kills";
+        if (m.includes("mapa")) return "mapas";
+        if (m.includes("ronda")) return "rondas";
+        if (deporte === "NBA Player Props") return "pts";
+        return "";
+      }
+
+      function openCashoutModal(bet) {
+        cashoutTargetId = bet.id;
+        document.getElementById("cashoutInfoText").textContent = `${bet.partido} · Apostado: ${fmt(bet.monto)} (@${fmtNum(bet.cuota)})`;
+        document.getElementById("quickCashoutInput").value = bet.cashoutMonto !== null && bet.cashoutMonto !== undefined ? bet.cashoutMonto : bet.monto;
+        document.getElementById("cashoutModalBackdrop").classList.add("open");
+      }
+
+      // OCR & Smart Ticket Parser
+      function parseTicketText(rawText, houseHint = "Auto") {
+        const text = String(rawText || "").replace(/\r/g, "\n");
+        const lower = text.toLowerCase();
+        const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
+
+        // 1. Detect house
+        let casa = houseHint !== "Auto" ? houseHint : "Betano";
+        if (houseHint === "Auto") {
+          if (lower.includes("betano")) casa = "Betano";
+          else if (lower.includes("rushbet")) casa = "Rushbet";
+          else if (lower.includes("stake")) casa = "Stake";
+          else if (lower.includes("betsson")) casa = "Otra";
+        }
+
+        // 2. Detect status
+        let estado = "Pendiente";
+        if (/(ganad[ao]|pagad[ao]|\bwon\b|acertad[ao])/i.test(text)) estado = "Ganada";
+        else if (/(perdid[ao]|\blost\b|no acertad[ao])/i.test(text)) estado = "Perdida";
+        else if (/(nul[ao]|\bvoid\b|reembols|devuelt)/i.test(text)) estado = "Nula";
+        else if (/(cash\s?out|retirad[ao])/i.test(text)) estado = "Cashout";
+        else if (/(pendiente|abiert[ao]|en juego|open)/i.test(text)) estado = "Pendiente";
+
+        // Helper to normalize number strings like "1,250.50" or "25,50"
+        const toNum = (s) => {
+          if (!s) return null;
+          let clean = String(s).replace(/[^\d.,]/g, "");
+          if (clean.includes(",") && clean.includes(".")) {
+            if (clean.lastIndexOf(",") > clean.lastIndexOf(".")) {
+              clean = clean.replace(/\./g, "").replace(",", ".");
+            } else {
+              clean = clean.replace(/,/g, "");
+            }
+          } else if (clean.includes(",")) {
+            const parts = clean.split(",");
+            clean = parts[parts.length - 1].length <= 2 ? clean.replace(",", ".") : clean.replace(/,/g, "");
+          }
+          const n = parseFloat(clean);
+          return Number.isFinite(n) ? n : null;
+        };
+
+        const findNumberNear = (regexList) => {
+          for (const rx of regexList) {
+            const m = text.match(rx);
+            if (m && m[1]) {
+              const n = toNum(m[1]);
+              if (n !== null && n > 0) return n;
+            }
+          }
+          return null;
+        };
+
+        // 3. Odds
+        let cuota = findNumberNear([
+          /(?:cuota|odds|momio|precio)\s*(?:total)?\s*[:\-]?\s*@?\s*(\d{1,2}[.,]\d{2,3})/i,
+          /@\s*(\d{1,2}[.,]\d{2,3})/,
+          /\b(1[.,]\d{2}|[2-9][.,]\d{2})\b/
+        ]);
+
+        // 4. Amount / Stake
+        let monto = findNumberNear([
+          /(?:apuesta|importe|monto|total apostado|stake|wager|cantidad apostada)\s*[:\-]?\s*(?:s\/\.?|usd|pen|cop|eur|\$|€)?\s*(\d{1,6}(?:[.,]\d{1,2})?)/i,
+          /(?:s\/\.?|\$|usd|pen|cop)\s*(\d{1,6}(?:[.,]\d{1,2})?)/i
+        ]);
+
+        // 5. Potential Payout
+        let gananciaPotencial = findNumberNear([
+          /(?:ganancia\s*potencial|posible\s*ganancia|pago\s*potencial|ganancias?\s*estimad[ao]s?|retorno\s*potencial|potential\s*win|payout|pago\s*total|ganancia\s*total|posible\s*pago)\s*[:\-]?\s*(?:s\/\.?|usd|pen|cop|eur|\$|€)?\s*(\d{1,7}(?:[.,]\d{1,2})?)/i
+        ]);
+
+        // Cross-check math
+        if (monto && gananciaPotencial && (!cuota || Math.abs(monto * cuota - gananciaPotencial) > monto * 0.25)) {
+          const calcOdds = gananciaPotencial / monto;
+          if (calcOdds >= 1.01 && calcOdds <= 100) cuota = Number(calcOdds.toFixed(2));
+        } else if (monto && cuota && !gananciaPotencial) {
+          gananciaPotencial = Number((monto * cuota).toFixed(2));
+        }
+
+        // 6. Match ("A vs B" or "A - B")
+        let partido = "";
+        const vsLine = lines.find((l) => /\b(vs\.?|v\.s\.?|contra)\b/i.test(l) && l.length < 70);
+        if (vsLine) {
+          partido = vsLine.replace(/^(partido|evento)\s*[:\-]?\s*/i, "").trim();
+        } else {
+          const dashLine = lines.find((l) => /^[A-Za-zÁÉÍÓÚáéíóúñÑ0-9 .]{3,28}\s+[\-–]\s+[A-Za-zÁÉÍÓÚáéíóúñÑ0-9 .]{3,28}$/.test(l));
+          if (dashLine) partido = dashLine;
+        }
+
+        // 7. Sport, Market & Target Line
+        let deporte = "Fútbol";
+        if (/(puntos|points|asistencias|assists|rebotes|rebounds|pra|triples|nba|lebron|jokic|tatum|doncic|curry|giannis|durant)/i.test(text)) {
+          deporte = "NBA Player Props";
+        } else if (/(cs2|valorant|dota|lol|league of legends|esports|mapa|mapas|kills|rondas|first blood|navi|vitality|g2)/i.test(text)) {
+          deporte = "Esports";
+        } else if (/(surebet|arbitraje)/i.test(text)) {
+          deporte = "Surebet";
+        }
+
+        let mercado = "";
+        if (/\bpra\b/i.test(text)) mercado = "PRA (Pts+Reb+Ast)";
+        else if (/(puntos|points)/i.test(text)) mercado = "Puntos";
+        else if (/(asistencias|assists)/i.test(text)) mercado = "Asistencias";
+        else if (/(rebotes|rebounds)/i.test(text)) mercado = "Rebotes";
+        else if (/(triples|3-?point)/i.test(text)) mercado = "Triples Anotados";
+        else if (/(ambos.*anotan|btts)/i.test(text)) mercado = "Ambos Anotan (BTTS)";
+        else if (/(c[oó]rners|tiros de esquina)/i.test(text)) mercado = "Córners";
+        else if (/(goles|total goals)/i.test(text)) mercado = "Más/Menos Goles";
+        else if (/(h[aá]ndicap)/i.test(text)) mercado = "Hándicap Asiático";
+        else if (/(1x2|resultado final|ganador)/i.test(text)) mercado = deporte === "Esports" ? "Ganador Serie" : "1X2 / Ganador";
+
+        let pronostico = "";
+        const pickLine = lines.find((l) => /(m[aá]s de|menos de|\bover\b|\bunder\b|ambos anotan|gana\b|h[aá]ndicap|puntos|rebotes|asistencias|\bpra\b)/i.test(l) && l.length < 75 && !/(ganancia|apuesta|importe|cuota|estado)/i.test(l));
+        if (pickLine) pronostico = pickLine;
+
+        // Target line & direction
+        let lineaObjetivo = null;
+        let direccion = "over";
+        const ouMatch = text.match(/(m[aá]s\s+de|menos\s+de|over|under|\+)\s*(\d{1,3}(?:[.,]\d)?)/i);
+        if (ouMatch) {
+          direccion = /(menos|under)/i.test(ouMatch[1]) ? "under" : "over";
+          lineaObjetivo = toNum(ouMatch[2]);
+        }
+
+        return {
+          casa,
+          estado,
+          partido: partido || "",
+          deporte,
+          mercado: mercado || (deporte === "NBA Player Props" ? "Puntos" : ""),
+          pronostico: pronostico || "",
+          cuota: cuota || "",
+          monto: monto || "",
+          gananciaPotencial: gananciaPotencial || "",
+          lineaObjetivo: lineaObjetivo ?? "",
+          direccion
+        };
+      }
+
+      function fillOcrResultUI(parsed, rawText) {
+        document.getElementById("ocrResultCard").style.display = "block";
+        document.getElementById("ocrDetectedHouseBadge").textContent = parsed.casa;
+        document.getElementById("ocrResCasa").value = parsed.casa || "Betano";
+        document.getElementById("ocrResEstado").value = parsed.estado || "Pendiente";
+        document.getElementById("ocrResPartido").value = parsed.partido || "";
+        document.getElementById("ocrResDeporte").value = parsed.deporte || "Fútbol";
+        document.getElementById("ocrResMercado").value = parsed.mercado || "";
+        document.getElementById("ocrResPronostico").value = parsed.pronostico || "";
+        document.getElementById("ocrResCuota").value = parsed.cuota || "";
+        document.getElementById("ocrResMonto").value = parsed.monto || "";
+        document.getElementById("ocrResGanancia").value = parsed.gananciaPotencial || "";
+        document.getElementById("ocrResLinea").value = parsed.lineaObjetivo ?? "";
+        document.getElementById("ocrRawText").value = rawText || "";
+        document.getElementById("ocrResultCard").dataset.direccion = parsed.direccion || "over";
+        updateOcrNetHint();
+      }
+
+      function updateOcrNetHint() {
+        const m = Number(document.getElementById("ocrResMonto").value) || 0;
+        const r = Number(document.getElementById("ocrResGanancia").value) || 0;
+        const el = document.getElementById("ocrNetHint");
+        if (!el) return;
+        if (m > 0 && r > m) el.textContent = `Ganancia neta: +${fmt(r - m)}`;
+        else if (m > 0 && r > 0) el.textContent = `Resultado: ${fmt(r - m, true)}`;
+        else el.textContent = "";
+      }
+
+      async function preprocessImageForOCR(dataUrl, autoContrast) {
+        if (!autoContrast) return dataUrl;
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = img.width < 900 ? 1.6 : 1;
+            const c = document.createElement("canvas");
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            const ctx = c.getContext("2d");
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+            const id = ctx.getImageData(0, 0, c.width, c.height);
+            const d = id.data;
+            let lumSum = 0;
+            const step = 16;
+            let count = 0;
+            for (let i = 0; i < d.length; i += 4 * step) {
+              lumSum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              count++;
+            }
+            const avgLum = count ? lumSum / count : 128;
+            const invert = avgLum < 115; // dark-mode screenshot detection
+            for (let i = 0; i < d.length; i += 4) {
+              let g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              if (invert) g = 255 - g;
+              g = (g - 128) * 1.45 + 128;
+              g = Math.max(0, Math.min(255, g));
+              d[i] = d[i + 1] = d[i + 2] = g;
+            }
+            ctx.putImageData(id, 0, 0);
+            resolve(c.toDataURL("image/png"));
+          };
+          img.onerror = () => resolve(dataUrl);
+          img.src = dataUrl;
+        });
+      }
+
+      let tesseractLoadPromise = null;
+      function ensureTesseract() {
+        if (window.Tesseract) return Promise.resolve(window.Tesseract);
+        if (tesseractLoadPromise) return tesseractLoadPromise;
+        tesseractLoadPromise = new Promise((resolve, reject) => {
+          const s = document.createElement("script");
+          s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+          s.async = true;
+          s.onload = () => resolve(window.Tesseract);
+          s.onerror = () => {
+            tesseractLoadPromise = null;
+            reject(new Error("No se pudo cargar Tesseract.js. Revisa tu conexión a internet."));
+          };
+          document.head.appendChild(s);
+        });
+        return tesseractLoadPromise;
+      }
+
+      async function runGeminiVision(dataUrl) {
+        const key = (state.config.geminiKey || "").trim();
+        const model = (state.config.geminiModel || "gemini-2.5-flash").trim();
+        if (!key) {
+          document.getElementById("visionApiDetails").open = true;
+          throw new Error("Configura primero tu Gemini API Key gratuita en el panel de abajo.");
+        }
+        const m = dataUrl.match(/^data:(image\/[a-zA-Z+]+);base64,(.+)$/);
+        if (!m) throw new Error("Imagen inválida.");
+        const mimeType = m[1];
+        const base64Data = m[2];
+        const prompt = `Extrae los datos de esta captura de ticket de apuestas deportivas (Betano, Stake o Rushbet). Responde ÚNICAMENTE con un objeto JSON válido con estas claves exactas: casa ("Betano"|"Stake"|"Rushbet"|"Otra"), estado ("Pendiente"|"Ganada"|"Perdida"|"Nula"|"Cashout"), deporte ("NBA Player Props"|"Fútbol"|"Esports"|"Surebet"|"Otro"), partido (string), mercado (string), pronostico (string), cuota (number o null), monto (number o null), gananciaPotencial (number o null), lineaObjetivo (number o null), direccion ("over"|"under").`;
+
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inlineData: { mimeType, data: base64Data } }
+              ]
+            }],
+            generationConfig: { temperature: 0.1 }
+          })
+        });
+        if (!resp.ok) {
+          const errTxt = await resp.text();
+          throw new Error(`Error API Visión (${resp.status}): ${errTxt.slice(0, 140)}`);
+        }
+        const json = await resp.json();
+        const outText = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const cleaned = outText.replace(/```json/gi, "").replace(/```/g, "").trim();
+        const parsed = JSON.parse(cleaned);
+        return { parsed, raw: outText };
+      }
+
+      function loadOcrFile(file) {
+        if (!file || !file.type.startsWith("image/")) {
+          showToast("Selecciona una imagen válida");
+          return;
+        }
+        ocrFileBlob = file;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          ocrImageDataUrl = e.target.result;
+          const img = document.getElementById("ocrPreviewImg");
+          img.src = ocrImageDataUrl;
+          img.style.display = "block";
+          document.getElementById("runOcrBtn").disabled = false;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      async function executeOCR() {
+        if (!ocrImageDataUrl) return;
+        const engine = document.getElementById("ocrEngine").value;
+        const houseHint = document.getElementById("ocrHouseHint").value;
+        const wrap = document.getElementById("ocrProgressWrap");
+        const bar = document.getElementById("ocrProgressBar");
+        const lbl = document.getElementById("ocrStatusLbl");
+        const pctEl = document.getElementById("ocrPctLbl");
+        const btn = document.getElementById("runOcrBtn");
+
+        wrap.style.display = "block";
+        btn.disabled = true;
+        bar.style.width = "10%";
+        pctEl.textContent = "10%";
+
+        try {
+          if (engine === "gemini") {
+            lbl.textContent = "Enviando captura a Gemini Vision...";
+            bar.style.width = "50%";
+            pctEl.textContent = "50%";
+            const { parsed, raw } = await runGeminiVision(ocrImageDataUrl);
+            if (houseHint !== "Auto") parsed.casa = houseHint;
+            fillOcrResultUI(parsed, raw);
+            bar.style.width = "100%";
+            pctEl.textContent = "100%";
+            lbl.textContent = "Lectura completada con Gemini Vision";
+            showToast("Ticket leído con IA");
+          } else {
+            lbl.textContent = "Cargando Tesseract.js...";
+            const Tesseract = await ensureTesseract();
+            const doPrep = document.getElementById("ocrPreprocess").checked;
+            lbl.textContent = "Optimizando imagen...";
+            const imgToRead = await preprocessImageForOCR(ocrImageDataUrl, doPrep);
+            const result = await Tesseract.recognize(imgToRead, "spa+eng", {
+              logger: (m) => {
+                if (m.status) lbl.textContent = m.status;
+                if (typeof m.progress === "number") {
+                  const p = Math.round(m.progress * 100);
+                  bar.style.width = `${p}%`;
+                  pctEl.textContent = `${p}%`;
+                }
+              }
+            });
+            const rawText = result?.data?.text || "";
+            const parsed = parseTicketText(rawText, houseHint);
+            fillOcrResultUI(parsed, rawText);
+            lbl.textContent = "OCR completado. Revisa los campos.";
+            showToast("Ticket analizado");
+          }
+        } catch (err) {
+          console.error(err);
+          lbl.textContent = `Error: ${err.message}`;
+          showToast(err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      // Master Render
+      function renderAll() {
+        applyTheme();
+        const st = computeStats();
+        renderHeader(st);
+        renderDashboard(st);
+        renderBankroll(st);
+        renderTracker();
+      }
+
+      // Event Wiring
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        saveState();
+        applyTheme();
+      });
+
+      document.getElementById("clearDemoBtn").addEventListener("click", () => {
+        if (!confirm("¿Borrar las apuestas de ejemplo para empezar con tu historial real?")) return;
+        state.bets = [];
+        state.isDemo = false;
+        saveState();
+        renderAll();
+        showToast("Datos de ejemplo eliminados");
+      });
+
+      document.getElementById("fabAddBet").addEventListener("click", () => openBetModal());
+      document.getElementById("dashNewBetBtn").addEventListener("click", () => openBetModal());
+      document.getElementById("trackerNewBetBtn").addEventListener("click", () => openBetModal());
+      document.getElementById("goTrackerPendingBtn").addEventListener("click", () => {
+        filters.status = "Pendiente";
+        document.querySelectorAll("#statusFilters .chip").forEach((c) => c.classList.toggle("active", c.dataset.status === "Pendiente"));
+        renderTracker();
+        switchTab("tracker");
+      });
+
+      // Breakdown tabs
+      document.querySelectorAll("#breakdownTabs button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.breakdownGroup = btn.dataset.group;
+          saveState();
+          renderBreakdown();
+        });
+      });
+
+      // Bankroll config inputs
+      function bindConfig(id, fn) {
+        const el = document.getElementById(id);
+        el.addEventListener("change", () => {
+          fn(el.value);
+          saveState();
+          renderAll();
+        });
+      }
+      bindConfig("cfgCurrency", (v) => { state.config.currency = v; });
+      bindConfig("cfgInitialBank", (v) => { state.config.initialBankroll = Math.max(1, Number(v) || 1000); });
+      bindConfig("cfgUnitPct", (v) => { state.config.unitPct = Math.max(0.1, Math.min(20, Number(v) || 1)); });
+      bindConfig("cfgUnitMode", (v) => {
+        state.config.unitMode = v;
+        if (v === "bloqueado") state.config.lockedUnitBase = Number(computeStats().currentBank.toFixed(2));
+      });
+      bindConfig("cfgStopLossPct", (v) => { state.config.stopLossPct = Math.max(0.5, Math.min(50, Number(v) || 5)); });
+      bindConfig("cfgDefaultHouse", (v) => { state.config.defaultHouse = v; });
+      bindConfig("roundBetano", (v) => { state.config.rounding.Betano = Number(v) || 1; });
+      bindConfig("roundStake", (v) => { state.config.rounding.Stake = Number(v) || 0.5; });
+      bindConfig("roundRushbet", (v) => { state.config.rounding.Rushbet = Number(v) || 1; });
+      bindConfig("roundDir", (v) => { state.config.roundDir = v; });
+
+      document.querySelectorAll("[data-preset-pct]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.config.unitPct = Number(btn.dataset.presetPct);
+          saveState();
+          renderAll();
+          showToast(`Unidad ajustada a ${state.config.unitPct}%`);
+        });
+      });
+
+      document.getElementById("recalcUnitBtn").addEventListener("click", () => {
+        const st = computeStats();
+        state.config.lockedUnitBase = Number(st.currentBank.toFixed(2));
+        if (state.config.unitMode === "fijo") state.config.unitMode = "bloqueado";
+        saveState();
+        renderAll();
+        showToast(`Unidad recalculada: 1u = ${fmt(computeStats().unitVal)}`);
+      });
+
+      document.getElementById("calcStakeUnits").addEventListener("input", () => renderCustomStakeCalc(computeStats()));
+      document.getElementById("calcOdds").addEventListener("input", () => renderCustomStakeCalc(computeStats()));
+      ["sbTotal", "sbOdds1", "sbOdds2"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", renderSurebetCalc);
+      });
+      document.getElementById("sbLogBtn").addEventListener("click", () => {
+        const total = Number(document.getElementById("sbTotal").value) || 0;
+        const o1 = Number(document.getElementById("sbOdds1").value) || 0;
+        const o2 = Number(document.getElementById("sbOdds2").value) || 0;
+        if (total <= 0 || o1 <= 1 || o2 <= 1) return;
+        const inv = (1 / o1) + (1 / o2);
+        const effOdds = Number((1 / inv).toFixed(3));
+        const st = computeStats();
+        openBetModal({
+          deporte: "Surebet",
+          mercado: "Arbitraje 2 vías",
+          pronostico: `Betano @${fmtNum(o1)} / Stake @${fmtNum(o2)}`,
+          cuota: Math.max(1.01, effOdds),
+          monto: total,
+          stake: st.unitVal > 0 ? Number((total / st.unitVal).toFixed(2)) : 1,
+          casa: "Stake"
+        });
+      });
+
+      // Tracker filters
+      document.getElementById("trackerSearch").addEventListener("input", (e) => {
+        filters.search = e.target.value;
+        renderTracker();
+      });
+      document.querySelectorAll("#statusFilters .chip").forEach((c) => {
+        c.addEventListener("click", () => {
+          filters.status = c.dataset.status;
+          document.querySelectorAll("#statusFilters .chip").forEach((x) => x.classList.toggle("active", x === c));
+          renderTracker();
+        });
+      });
+      document.querySelectorAll("#sportFilters .chip").forEach((c) => {
+        c.addEventListener("click", () => {
+          filters.sport = c.dataset.sport;
+          document.querySelectorAll("#sportFilters .chip").forEach((x) => x.classList.toggle("active", x === c));
+          renderTracker();
+        });
+      });
+
+      // Bet Form Modal Events
+      document.getElementById("closeBetModalBtn").addEventListener("click", closeBetModal);
+      document.getElementById("cancelBetModalBtn").addEventListener("click", closeBetModal);
+      document.getElementById("betModalBackdrop").addEventListener("click", (e) => {
+        if (e.target.id === "betModalBackdrop") closeBetModal();
+      });
+
+      document.getElementById("fDeporte").addEventListener("change", (e) => {
+        populateMarketSuggestions(e.target.value);
+        document.getElementById("fUnidadLbl").value = inferUnitLabel(document.getElementById("fMercado").value, e.target.value);
+      });
+      document.getElementById("fMercado").addEventListener("change", (e) => {
+        if (!document.getElementById("fUnidadLbl").value) {
+          document.getElementById("fUnidadLbl").value = inferUnitLabel(e.target.value, document.getElementById("fDeporte").value);
+        }
+      });
+
+      document.querySelectorAll("[data-fstake]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const u = Number(btn.dataset.fstake);
+          const casa = document.getElementById("fCasa").value;
+          const st = computeStats();
+          document.getElementById("fStake").value = u;
+          document.getElementById("fMonto").value = roundForHouse(st.unitVal * u, casa);
+          updateFormPreview();
+        });
+      });
+
+      document.getElementById("fStake").addEventListener("input", (e) => {
+        const u = Number(e.target.value) || 0;
+        if (u > 0) {
+          const casa = document.getElementById("fCasa").value;
+          const st = computeStats();
+          document.getElementById("fMonto").value = roundForHouse(st.unitVal * u, casa);
+        }
+        updateFormPreview();
+      });
+      document.getElementById("fCasa").addEventListener("change", () => {
+        const u = Number(document.getElementById("fStake").value) || 0;
+        if (u > 0 && !document.getElementById("fId").value) {
+          document.getElementById("fMonto").value = roundForHouse(computeStats().unitVal * u, document.getElementById("fCasa").value);
+        }
+        updateFormPreview();
+      });
+      document.getElementById("fMonto").addEventListener("input", (e) => {
+        const m = Number(e.target.value) || 0;
+        const unit = computeStats().unitVal;
+        if (m > 0 && unit > 0) {
+          document.getElementById("fStake").value = Number((m / unit).toFixed(2));
+        }
+        updateFormPreview();
+      });
+      document.getElementById("fCuota").addEventListener("input", updateFormPreview);
+      document.getElementById("fEstado").addEventListener("change", updateFormPreview);
+
+      document.getElementById("betForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = document.getElementById("fId").value;
+        const lineaRaw = document.getElementById("fLinea").value;
+        const betObj = {
+          id: id || uid(),
+          fecha: document.getElementById("fFecha").value || todayISO(),
+          casa: document.getElementById("fCasa").value,
+          deporte: document.getElementById("fDeporte").value,
+          mercado: document.getElementById("fMercado").value.trim(),
+          partido: document.getElementById("fPartido").value.trim(),
+          pronostico: document.getElementById("fPronostico").value.trim(),
+          cuota: Number(document.getElementById("fCuota").value) || 1.01,
+          stake: Number(document.getElementById("fStake").value) || 1,
+          monto: Number(document.getElementById("fMonto").value) || 0,
+          estado: document.getElementById("fEstado").value,
+          cashoutMonto: document.getElementById("fEstado").value === "Cashout"
+            ? (Number(document.getElementById("fCashout").value) || 0)
+            : null,
+          direccion: document.getElementById("fDireccion").value,
+          lineaObjetivo: lineaRaw !== "" ? Number(lineaRaw) : null,
+          unidadEtiqueta: document.getElementById("fUnidadLbl").value.trim(),
+          progresoActual: Number(document.getElementById("fProgreso").value) || 0,
+          notas: document.getElementById("fNotas").value.trim()
+        };
+
+        if (id) {
+          const idx = state.bets.findIndex((b) => b.id === id);
+          if (idx !== -1) state.bets[idx] = betObj;
+          showToast("Apuesta actualizada");
+        } else {
+          state.bets.push(betObj);
+          state.isDemo = false;
+          showToast("Apuesta guardada");
+        }
+        saveState();
+        closeBetModal();
+        renderAll();
+      });
+
+      // Cashout Modal Events
+      const closeCashout = () => {
+        cashoutTargetId = null;
+        document.getElementById("cashoutModalBackdrop").classList.remove("open");
+      };
+      document.getElementById("closeCashoutBtn").addEventListener("click", closeCashout);
+      document.getElementById("cancelCashoutBtn").addEventListener("click", closeCashout);
+      document.getElementById("confirmCashoutBtn").addEventListener("click", () => {
+        const bet = state.bets.find((b) => b.id === cashoutTargetId);
+        if (!bet) return closeCashout();
+        const val = Number(document.getElementById("quickCashoutInput").value);
+        if (!Number.isFinite(val) || val < 0) return;
+        bet.estado = "Cashout";
+        bet.cashoutMonto = val;
+        saveState();
+        closeCashout();
+        renderAll();
+        showToast(`Cashout guardado (${fmt(val - bet.monto, true)})`);
+      });
+
+      // OCR Events
+      document.getElementById("ocrFileInput").addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) loadOcrFile(e.target.files[0]);
+      });
+      const dz = document.getElementById("ocrDropzone");
+      dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("drag"); });
+      dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
+      dz.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dz.classList.remove("drag");
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) loadOcrFile(e.dataTransfer.files[0]);
+      });
+      window.addEventListener("paste", (e) => {
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        for (const it of items) {
+          if (it.type.startsWith("image/")) {
+            loadOcrFile(it.getAsFile());
+            switchTab("ocr");
+            showToast("Captura pegada desde portapapeles");
+            break;
+          }
+        }
+      });
+
+      document.getElementById("runOcrBtn").addEventListener("click", executeOCR);
+
+      document.getElementById("ocrReparseBtn").addEventListener("click", () => {
+        const raw = document.getElementById("ocrRawText").value;
+        const hint = document.getElementById("ocrHouseHint").value;
+        fillOcrResultUI(parseTicketText(raw, hint), raw);
+        showToast("Texto re-analizado");
+      });
+
+      document.getElementById("sampleBetanoBtn").addEventListener("click", () => {
+        const sample = `BETANO\nSimple · Pendiente\nWarriors vs Suns\nStephen Curry Más de 27.5 Puntos\nCuota: 1.90\nApuesta: S/ 20.00\nGanancia potencial: S/ 38.00`;
+        fillOcrResultUI(parseTicketText(sample, "Betano"), sample);
+        showToast("Ticket de ejemplo Betano cargado");
+      });
+      document.getElementById("sampleStakeBtn").addEventListener("click", () => {
+        const sample = `Stake\nAbierta\nArsenal vs Liverpool\nAmbos Anotan (BTTS) - Sí\nOdds 1.78\nWager: $25.00\nPotential Win: $44.50`;
+        fillOcrResultUI(parseTicketText(sample, "Stake"), sample);
+        showToast("Ticket de ejemplo Stake cargado");
+      });
+      document.getElementById("sampleRushbetBtn").addEventListener("click", () => {
+        const sample = `Rushbet\nGanada\nBucks vs Heat\nGiannis Antetokounmpo Más de 11.5 Rebotes\nCuota 1.85\nImporte: S/ 15.00\nPago total: S/ 27.75`;
+        fillOcrResultUI(parseTicketText(sample, "Rushbet"), sample);
+        showToast("Ticket de ejemplo Rushbet cargado");
+      });
+
+      ["ocrResMonto", "ocrResGanancia"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", updateOcrNetHint);
+      });
+
+      document.getElementById("ocrSendToFormBtn").addEventListener("click", () => {
+        const st = computeStats();
+        const monto = Number(document.getElementById("ocrResMonto").value) || 0;
+        const lineaVal = document.getElementById("ocrResLinea").value;
+        openBetModal({
+          casa: document.getElementById("ocrResCasa").value,
+          estado: document.getElementById("ocrResEstado").value,
+          partido: document.getElementById("ocrResPartido").value,
+          deporte: document.getElementById("ocrResDeporte").value,
+          mercado: document.getElementById("ocrResMercado").value,
+          pronostico: document.getElementById("ocrResPronostico").value,
+          cuota: Number(document.getElementById("ocrResCuota").value) || "",
+          monto: monto || "",
+          stake: monto && st.unitVal > 0 ? Number((monto / st.unitVal).toFixed(2)) : 1,
+          lineaObjetivo: lineaVal !== "" ? Number(lineaVal) : null,
+          direccion: document.getElementById("ocrResultCard").dataset.direccion || "over"
+        });
+      });
+
+      // Gemini Key Save
+      document.getElementById("geminiApiKey").value = state.config.geminiKey || "";
+      document.getElementById("geminiModel").value = state.config.geminiModel || "gemini-2.5-flash";
+      document.getElementById("saveGeminiBtn").addEventListener("click", () => {
+        state.config.geminiKey = document.getElementById("geminiApiKey").value.trim();
+        state.config.geminiModel = document.getElementById("geminiModel").value.trim() || "gemini-2.5-flash";
+        saveState();
+        showToast("Configuración de API Visión guardada");
+      });
+
+      // Backup / Export / Import
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const safeCopy = { ...state, config: { ...state.config, geminiKey: "" } };
+        downloadFile(JSON.stringify(safeCopy, null, 2), `edgebank-backup-${todayISO()}.json`, "application/json");
+        showToast("Respaldo JSON descargado");
+      });
+
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const headers = ["Fecha","Deporte","Partido","Mercado","Pronostico","Casa","Cuota","Stake_u","Monto","Estado","Cashout","Profit","Linea","Progreso","Notas"];
+        const csvCell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const rows = state.bets.map((b) => [
+          b.fecha, b.deporte, b.partido, b.mercado, b.pronostico, b.casa,
+          b.cuota, b.stake, b.monto, b.estado, b.cashoutMonto ?? "",
+          calcBetProfit(b).toFixed(2), b.lineaObjetivo ?? "", b.progresoActual ?? 0, b.notas || ""
+        ].map(csvCell).join(","));
+        downloadFile("\uFEFF" + [headers.join(","), ...rows].join("\n"), `edgebank-apuestas-${todayISO()}.csv`, "text/csv;charset=utf-8");
+        showToast("CSV exportado para Excel/Sheets");
+      });
+
+      document.getElementById("importJsonInput").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = (ev) => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (!data || !Array.isArray(data.bets)) throw new Error("Formato inválido");
+            const currentKey = state.config.geminiKey;
+            state = {
+              ...defaultState(),
+              ...data,
+              isDemo: false,
+              config: {
+                ...defaultState().config,
+                ...(data.config || {}),
+                geminiKey: data.config?.geminiKey || currentKey || ""
+              }
+            };
+            saveState();
+            renderAll();
+            showToast(`Importadas ${state.bets.length} apuestas`);
+          } catch (err) {
+            showToast("Error al importar JSON");
+          }
+        };
+        r.readAsText(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("resetAllBtn").addEventListener("click", () => {
+        if (!confirm("¿Seguro que deseas borrar todas las apuestas y restablecer la app?")) return;
+        state = defaultState();
+        state.bets = [];
+        state.isDemo = false;
+        saveState();
+        renderAll();
+        showToast("App restablecida en blanco");
+      });
+
+      // Init
+      renderAll();
+      document.getElementById("fabAddBet").style.display = "grid";
+    })();
+  </script>
+</body>
+</html>

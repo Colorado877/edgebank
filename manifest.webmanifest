@@ -1,0 +1,23 @@
+{
+  "name": "EdgeBank — Bankroll y Apuestas",
+  "short_name": "EdgeBank",
+  "description": "Gestión de bankroll, stakes para Betano, Stake y Rushbet, tracker de apuestas con progreso, OCR y dashboard analítico.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0f14",
+  "theme_color": "#0b0f14",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
